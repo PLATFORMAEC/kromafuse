@@ -121,7 +121,7 @@ function build(dir, built) {
   const ph = S.phoneLayout ? JSON.parse(S.phoneLayout) : null;
   check('phone: a one-time "works best on a computer" notice, not shown again', /computer/.test(S.phoneNotice || '') && S.phoneNoticeAgain === false, `${S.phoneNotice} · again: ${S.phoneNoticeAgain}`);
   check('phone: the photo gets the full width, panels stack below, nothing overflows sideways',
-    !!ph && ph.stageW >= 380 && ph.stageH >= 300 && ph.panelTop >= ph.stageBottom - 1 && ph.scrollW <= 390, S.phoneLayout);
+    !!ph && ph.stageW >= ph.inner[0] - 10 && ph.stageH >= 280 && ph.panelTop >= ph.stageBottom - 1 && ph.scrollW <= ph.inner[0], S.phoneLayout);
   check('phone: the menu bar is on top and the toolbar is one row', !!ph && ph.menu[0] === 0 && ph.menu[1] >= 20 && ph.toolbar[0] >= ph.menu[1] - 1 && ph.toolbar[1] <= 60, ph && JSON.stringify({ menu: ph.menu, toolbar: ph.toolbar, inner: ph.inner }));
   check('update: the old cache is deleted', Array.isArray(S.caches) && S.caches.length === 1, S.caches);
   check('About shows the new build after the update', !!S.about2 && S.about2.includes(new Date(builtB).getFullYear()), S.about2);

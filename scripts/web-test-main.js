@@ -359,7 +359,10 @@ app.whenReady().then(async () => {
 
     // ================= phase 5: a phone-sized screen =================
     // One-time "works best on a computer" notice, then a usable stacked layout with the photo on top.
-    wc.enableDeviceEmulation({ screenPosition: 'mobile', screenSize: { width: 390, height: 844 }, viewSize: { width: 390, height: 844 }, deviceScaleFactor: 1, viewPosition: { x: 0, y: 0 }, scale: 1 });
+    // A real 390 px wide window, not device emulation: emulation can be dropped by a navigation (the previous phase's
+    // auto-update reload may land late), which left the page at desktop width on some runners.
+    const desk = win.getContentSize(); await wc.executeJavaScript('0'); win.setContentSize(390, 700);
+    await until('innerWidth <= 400', 'the window to become phone-sized');
     await reload();
     await until(`!document.querySelector('#modal').hidden && /computer/.test(document.querySelector('#mTitle').textContent)`, 'the phone notice');
     R.steps.phoneNotice = await js(`document.querySelector('#mTitle').textContent`);
@@ -376,7 +379,7 @@ app.whenReady().then(async () => {
     await shot('w18-phone-photo.png');
     await reload(); // the notice is shown once only
     R.steps.phoneNoticeAgain = await js(`!document.querySelector('#modal').hidden`);
-    wc.disableDeviceEmulation();
+    win.setContentSize(desk[0], desk[1]);
     R.port = port;
     done();
   } catch (e) {
