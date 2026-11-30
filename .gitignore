@@ -1,0 +1,7 @@
+node_modules/
+# web build output (npm run build:web; deployed by CI)
+dist-web/
+.DS_Store
+Thumbs.db
+desktop.ini
+.playwright-mcp/

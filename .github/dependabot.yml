@@ -1,0 +1,13 @@
+# Weekly update proposals (pull requests; CI runs on each). Nothing merges by itself.
+# Project rule: pin exact versions at least two weeks old, so a proposal for something newer waits.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 14 }
+  - package-ecosystem: npm
+    directory: /
+    schedule: { interval: weekly }
+    cooldown: { default-days: 14 }
+    open-pull-requests-limit: 5

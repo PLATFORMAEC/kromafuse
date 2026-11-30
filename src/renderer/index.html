@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Strict CSP: the page may only load its own files and may not connect anywhere else, so photos cannot leave
+     the device. The web build also sends it (plus frame-ancestors, which a <meta> can't set) as an HTTP header. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self' data: blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title></title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<noscript><p style="padding:24px;font:16px system-ui,sans-serif;color:#e8e8ea">This photo editor runs entirely in your browser, so it needs JavaScript. Turn JavaScript on for this site and reload. Nothing is uploaded either way.</p></noscript>
+<nav id="menubar" role="menubar" aria-label="Main menu" hidden></nav>
+<header id="toolbar" aria-label="Tools">
+  <div class="tgroup">
+    <button data-cmd="open" title="Open (Ctrl+O)">Open</button>
+    <button data-cmd="save" title="Save (Ctrl+S)" data-needs-doc>Save</button>
+    <button data-cmd="saveAs" title="Save As (Ctrl+Shift+S)" data-needs-doc>Save As</button>
+    <button data-cmd="print" title="Print or PDF (Ctrl+P)" data-needs-doc>Print</button>
+  </div>
+  <div class="tgroup">
+    <button data-cmd="undo" id="undoBtn" title="Undo (Ctrl+Z)" data-needs-doc>↶ Undo</button>
+    <button data-cmd="redo" id="redoBtn" title="Redo (Ctrl+Y)" data-needs-doc>↷ Redo</button>
+  </div>
+  <div class="tgroup">
+    <button data-cmd="moveTool" id="moveBtn" class="ico" title="Move / Transform tool (V). Click a layer on the photo to select it; drag to move; handles resize and rotate (Ctrl+Alt+T)" data-needs-doc><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M12 3 9.5 5.5M12 3l2.5 2.5M12 21l-2.5-2.5M12 21l2.5-2.5M3 12l2.5-2.5M3 12l2.5 2.5M21 12l-2.5-2.5M21 12l-2.5 2.5"/></svg> Move</button>
+    <button data-cmd="cropTool" id="cropBtn" title="Crop tool (C) — crops the whole image" data-needs-doc>⛶ Crop</button>
+    <button id="beforeBtn" title="Hold to compare with original (\)" data-needs-doc>◐ Before / After</button>
+  </div>
+  <div class="tgroup">
+    <button data-cmd="zoomOut" title="Zoom out (Ctrl+-)" aria-label="Zoom out" data-needs-doc>−</button>
+    <span id="zoomLabel" aria-live="polite" aria-label="Zoom level">—</span>
+    <button data-cmd="zoomIn" title="Zoom in (Ctrl+=)" aria-label="Zoom in" data-needs-doc>+</button>
+    <button data-cmd="fit" title="Fit on screen (Ctrl+0)" data-needs-doc>Fit</button>
+    <button data-cmd="actual" title="Actual pixels (Ctrl+1)" data-needs-doc>100%</button>
+  </div>
+  <span class="spacer"></span>
+  <div class="tgroup">
+    <button data-cmd="batch" title="Apply a look to many images (Ctrl+B)">Batch…</button>
+    <button data-cmd="feedback" title="Email us an idea, a problem or a question">Feedback</button>
+  </div>
+</header>
+
+<main id="stage" aria-label="Image">
+  <section id="welcome">
+    <img id="logo" src="logo-mark.svg" alt="" width="120" height="120">
+    <h1 id="brandName"></h1>
+    <p class="byline">by <a id="brandBy" target="_blank" rel="noopener"></a></p>
+    <p class="sub" id="brandTag"></p>
+    <button class="primary big" data-cmd="open">Open an image…</button>
+    <p class="hint">or drop a file anywhere in this window</p>
+    <div id="recentWrap" hidden>
+      <h2>Recent</h2>
+      <ul id="recentList"></ul>
+    </div>
+    <p id="privacyNote" class="privacy"></p>
+    <p id="webLinks" class="weblinks">By using this app you agree to the <a href="terms.html" target="_blank" rel="noopener">Terms of Use</a>.<br><a href="guide.html" target="_blank" rel="noopener">User guide</a> · <a href="privacy.html" target="_blank" rel="noopener">Privacy</a> · <a href="terms.html" target="_blank" rel="noopener">Terms</a> · <a href="accessibility.html" target="_blank" rel="noopener">Accessibility</a> · <a href="licenses.html" target="_blank" rel="noopener">Open-source licenses</a> · <a id="feedbackLink" href="#">Send feedback</a> · <a id="makerLink" target="_blank" rel="noopener"></a></p>
+  </section>
+  <div id="canvasWrap" hidden>
+    <canvas id="view"></canvas>
+    <canvas id="overlay" aria-label="Image canvas: drag to move the selected layer or the crop box"></canvas>
+  </div>
+  <div id="badge" hidden>ORIGINAL</div>
+  <div id="cropbar" hidden>
+    <span>Crop</span>
+    <select id="aspect" aria-label="Crop aspect ratio">
+      <option value="free">Free</option>
+      <option value="orig">Original ratio</option>
+      <option value="1">1 : 1 square</option>
+      <option value="0.8">4 : 5 portrait</option>
+      <option value="1.25">5 : 4</option>
+      <option value="1.5">3 : 2</option>
+      <option value="0.6667">2 : 3 portrait</option>
+      <option value="1.7778">16 : 9</option>
+      <option value="0.5625">9 : 16 portrait</option>
+    </select>
+    <span id="cropSize"></span>
+    <button id="cropReset">Clear</button>
+    <button id="cropCancel">Cancel</button>
+    <button id="cropDone" class="primary">Done ↵</button>
+  </div>
+  <div id="busy" hidden>Working…</div>
+</main>
+
+<aside id="panel" aria-label="Layers and adjustments">
+  <details open data-group="layers" id="layersPanel">
+    <summary>Layers <span id="layerCount" class="count"></span></summary>
+    <div class="body">
+      <div class="lprops" id="layerProps">
+        <select id="lBlend" aria-label="Blend mode" title="Blend mode: how the selected layer mixes with the layers below it"></select>
+        <label for="lOpacity" title="Opacity of the selected layer">Opacity</label>
+        <input id="lOpacity" type="range" min="0" max="100" step="1" title="Opacity of the selected layer">
+        <output id="lOpacityOut"></output>
+      </div>
+      <ul id="layerList" role="list" aria-label="Layers, top to bottom"></ul>
+      <p id="layerHint" class="note"></p>
+      <div class="lbar">
+        <button data-cmd="layerAdd" class="ico" data-needs-doc title="Add an image as a new layer… (PNG with transparency, JPG, TIFF, PSD…). You can also drop image files onto the photo."><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="13" rx="1.5"/><path d="m3 16 4-4 3 3 2-2 4 4"/><path d="M19.5 2.5v7M16 6h7"/></svg><span>Add image</span></button>
+        <button data-cmd="layerDuplicate" id="lDup" class="ico" data-needs-doc aria-label="Duplicate layer" title="Duplicate layer (Ctrl+J)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="1.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></svg></button>
+        <button data-cmd="layerMergeDown" id="lMerge" class="ico" data-needs-doc aria-label="Merge down" title="Merge down: combine this layer into the one below (Ctrl+E)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10M7.5 8.5 12 13l4.5-4.5"/><path d="M4 17h16M4 20.5h16"/></svg></button>
+        <button data-cmd="layerFlatten" id="lFlat" class="ico" data-needs-doc aria-label="Flatten image" title="Flatten image: combine all visible layers into one Background (Ctrl+Shift+E)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 7.5 12 12l9-4.5z"/><path d="m3 12 9 4.5 9-4.5M3 16.5 12 21l9-4.5"/></svg></button>
+        <span class="spacer"></span>
+        <button data-cmd="layerDelete" id="lDel" class="ico danger" data-needs-doc aria-label="Delete layer" title="Delete layer (Delete)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg></button>
+      </div>
+    </div>
+  </details>
+
+  <div id="target" hidden title="The adjustments, looks and transform below change only this layer. Select another layer in the Layers panel or click it on the photo.">
+    <canvas id="targetThumb" width="64" height="48" aria-hidden="true"></canvas>
+    <div><small>Adjustments apply to layer</small><b id="targetName"></b></div>
+  </div>
+
+  <details open>
+    <summary>Histogram <span class="scope" title="Measured on the combined image (all visible layers)">all layers</span></summary>
+    <div class="body">
+      <canvas id="hist" width="600" height="160" role="img" aria-label="Histogram of the combined image"></canvas>
+      <div class="ramp"></div>
+      <div id="zones" title="Tonal zones 0 (black) to X (white): share of the image in each"></div>
+      <div id="statLine" class="note"></div>
+    </div>
+  </details>
+
+  <details open data-group="presets">
+    <summary>Looks <span class="scope">selected layer</span></summary>
+    <div class="body">
+      <div id="presetList" class="chips"></div>
+      <div class="btns"><button data-cmd="savePreset" data-needs-doc>Save current as look…</button></div>
+    </div>
+  </details>
+
+  <details open data-group="transform">
+    <summary>Transform <span class="scope">selected layer</span> <button class="reset" aria-label="Reset transform" title="Reset to the layer's original size, no rotation or flip">reset</button></summary>
+    <div class="body">
+      <div class="txgrid">
+        <label for="tX" title="Left edge of the layer, in pixels from the left of the image">X</label><input id="tX" type="number" step="1">
+        <label for="tY" title="Top edge of the layer, in pixels from the top of the image">Y</label><input id="tY" type="number" step="1">
+        <label for="tW" title="Layer width in pixels">W</label><input id="tW" type="number" min="1" step="1">
+        <label for="tH" title="Layer height in pixels">H</label><input id="tH" type="number" min="1" step="1">
+        <label for="tR" title="Rotation in degrees, clockwise">Angle</label><input id="tR" type="number" min="-180" max="180" step="0.5">
+        <button id="tLink" class="ico on" aria-label="Keep proportions" title="Keep proportions when typing W or H"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></button>
+      </div>
+      <div class="btns">
+        <button data-cmd="flipH" class="ico" data-needs-doc title="Flip the layer horizontally (mirror)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18" stroke-dasharray="2 2.5"/><path d="M9 7 3.5 17H9zM15 7l5.5 10H15z"/></svg> Flip H</button>
+        <button data-cmd="flipV" class="ico" data-needs-doc title="Flip the layer vertically"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18" stroke-dasharray="2 2.5"/><path d="M7 9 17 3.5V9zM7 15l10 5.5V15z"/></svg> Flip V</button>
+        <button data-cmd="fitLayer" data-needs-doc title="Scale the layer to fit inside the image and centre it">Fit</button>
+      </div>
+      <p class="note" id="txNote"></p>
+    </div>
+  </details>
+
+  <details open data-group="mode">
+    <summary>Color Mode <button class="reset" aria-label="Reset Color Mode" title="Reset section">reset</button></summary>
+    <div class="body">
+      <div class="seg"><button data-mode="rgb">RGB Color</button><button data-mode="gray">Grayscale</button></div>
+      <div class="chips" id="filters">
+        <button data-mix="30,59,11" title="Standard luminosity">Neutral</button>
+        <button data-mix="60,40,0" title="Lightens skin and reds, darkens skies">Red filter</button>
+        <button data-mix="45,50,5" title="Gentle, classic portrait">Yellow</button>
+        <button data-mix="20,70,10" title="Darkens skin and reds">Green</button>
+        <button data-mix="10,30,60" title="Moody; lightens skies">Blue</button>
+      </div>
+      <div data-slider="mode.mixR|Red|-50|150|1"></div>
+      <div data-slider="mode.mixG|Green|-50|150|1"></div>
+      <div data-slider="mode.mixB|Blue|-50|150|1"></div>
+      <p class="note">Channel mix sets how each color turns into gray. A total near 100 keeps brightness.</p>
+    </div>
+  </details>
+
+  <details open data-group="levels">
+    <summary>Levels <button class="reset" aria-label="Reset Levels" title="Reset section">reset</button></summary>
+    <div class="body">
+      <div data-slider="levels.inBlack|Black point|0|254|1"></div>
+      <div data-slider="levels.gamma|Midtones|0.2|3|0.01"></div>
+      <div data-slider="levels.inWhite|White point|1|255|1"></div>
+      <div data-slider="levels.outBlack|Output black|0|255|1"></div>
+      <div data-slider="levels.outWhite|Output white|0|255|1"></div>
+      <div data-slider="levels.autoClip|Auto clip %|0|2|0.01"></div>
+      <div class="btns"><button data-cmd="autoLevels" data-needs-doc>Auto levels</button></div>
+    </div>
+  </details>
+
+  <details open data-group="tone">
+    <summary>Brightness / Contrast <button class="reset" aria-label="Reset Brightness / Contrast" title="Reset section">reset</button></summary>
+    <div class="body">
+      <div data-slider="tone.brightness|Brightness|-100|100|1"></div>
+      <div data-slider="tone.contrast|Contrast|-100|100|1"></div>
+    </div>
+  </details>
+
+  <details open data-group="clarity">
+    <summary>Clarity <button class="reset" aria-label="Reset Clarity" title="Reset section">reset</button></summary>
+    <div class="body">
+      <div data-slider="clarity.amount|Amount|0|100|1"></div>
+      <div data-slider="clarity.radius|Radius px|5|120|1"></div>
+    </div>
+  </details>
+
+  <details open data-group="sharpen">
+    <summary>Sharpen <button class="reset" aria-label="Reset Sharpen" title="Reset section">reset</button></summary>
+    <div class="body">
+      <div data-slider="sharpen.amount|Amount %|0|300|1"></div>
+      <div data-slider="sharpen.radius|Radius px|0.3|10|0.1"></div>
+      <div data-slider="sharpen.threshold|Threshold|0|50|1"></div>
+    </div>
+  </details>
+
+  <details data-group="resize">
+    <summary>Image Size <span class="scope">whole image</span> <button class="reset" aria-label="Reset Image Size" title="Reset section">reset</button></summary>
+    <div class="body">
+      <div data-slider="resize.scale|Scale %|5|400|1"></div>
+      <div class="row"><label for="pxW">Width px</label><input id="pxW" type="number" min="1"><span></span></div>
+      <div class="row"><label for="pxH">Height px</label><input id="pxH" type="number" min="1"><span></span></div>
+      <p class="note" id="sizeNote"></p>
+    </div>
+  </details>
+
+  <details data-group="crop">
+    <summary>Crop <span class="scope">whole image</span> <button class="reset" aria-label="Reset Crop" title="Reset section">reset</button></summary>
+    <div class="body">
+      <div class="btns"><button data-cmd="cropTool" data-needs-doc>Open crop tool (C)</button></div>
+      <div data-slider="crop.left|Left %|0|95|0.1"></div>
+      <div data-slider="crop.right|Right %|0|95|0.1"></div>
+      <div data-slider="crop.top|Top %|0|95|0.1"></div>
+      <div data-slider="crop.bottom|Bottom %|0|95|0.1"></div>
+    </div>
+  </details>
+
+  <details open>
+    <summary>Export</summary>
+    <div class="body">
+      <div class="row"><label for="fmtSel">Format</label><select id="fmtSel"></select><span></span></div>
+      <p class="note" id="fmtNote"></p>
+      <div data-slider="export.quality|Quality|50|100|1" id="qualityRow"></div>
+      <div class="row"><label for="ppiIn" title="Print resolution written into the file">Resolution</label><input id="ppiIn" type="number" min="72" max="1200" step="1"><span class="note">ppi</span></div>
+      <div class="btns"><button class="primary" data-cmd="saveAs" data-needs-doc>Save As…</button><button data-cmd="print" data-needs-doc>Print…</button></div>
+    </div>
+  </details>
+</aside>
+
+<footer id="status" aria-live="polite">
+  <span id="sFile">No image</span>
+  <span id="sSrc"></span>
+  <span id="sOut"></span>
+  <span id="sClip"></span>
+  <span class="spacer"></span>
+  <span id="sMs"></span>
+</footer>
+
+<div id="modal" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <h3 id="mTitle"></h3>
+    <div id="mBody"></div>
+    <div id="mButtons"></div>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="../shared/product.js"></script>
+<script src="../shared/version.js"></script>
+<script src="../shared/engine.js"></script>
+<script src="../shared/formats.js"></script>
+<script src="../shared/looks.js"></script>
+<script src="../shared/layers.js"></script>
+<script src="../shared/menu.js"></script>
+<script src="../shared/zip.js"></script>
+<script src="platform-web.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

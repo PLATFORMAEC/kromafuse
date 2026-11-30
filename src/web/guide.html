@@ -1,0 +1,149 @@
+<!-- Body of guide.html (User guide). The build wraps it in the site page template; {{name}} becomes the product name.
+     Keep it in step with the app and README.md whenever a user-visible feature changes. -->
+<p class="lead">{{name}} is a free photo editor that runs in your browser. It has layers, color and tone adjustments, looks, cropping, printing and batch processing. Nothing to install, and your photos are never uploaded.</p>
+
+<nav class="toc" aria-label="Contents">
+  <a href="#start">Getting started</a> · <a href="#layers">Layers</a> · <a href="#adjust">Adjustments</a> · <a href="#looks">Looks &amp; presets</a> · <a href="#crop">Crop &amp; size</a> · <a href="#save">Saving &amp; formats</a> · <a href="#print">Printing &amp; PDF</a> · <a href="#batch">Batch</a> · <a href="#keys">Keyboard shortcuts</a> · <a href="#privacy">Privacy, offline &amp; updates</a> · <a href="#browsers">Browsers</a> · <a href="#help">Troubleshooting &amp; help</a>
+</nav>
+
+<h2 id="start">1. Getting started</h2>
+<ol>
+  <li><b>Open a photo.</b> Click <b>Open an image…</b> (or <b>Open</b> on the toolbar, or <kbd>Ctrl</kbd>+<kbd>O</kbd>), or drag a file anywhere onto the page.</li>
+  <li><b>Edit it</b> with the panels on the right: looks, color mode, levels, brightness/contrast, clarity, sharpen, crop and size.</li>
+  <li><b>Save it</b> with <b>Save</b> (<kbd>Ctrl</kbd>+<kbd>S</kbd>) or <b>Save As</b> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>). Saves are always at full resolution.</li>
+</ol>
+<p><b>The screen.</b> At the top are the menus (File, Edit, Image, Layer, View, Help) and the toolbar. Your photo sits in the middle. The panel on the right holds Layers and all the adjustments. The status bar at the bottom shows the file, its size, the number of layers, the output size and any clipping.</p>
+<p><b>Opens:</b> JPEG, PNG, TIFF, Photoshop PSD (with layers), WebP, GIF, BMP, AVIF, and {{name}} projects (<code>.kfproj</code>, and older <code>.isproj</code>). Your original file is never changed unless you choose to save over it, and {{name}} asks first.</p>
+<p><b>Undo / Redo:</b> <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd>, up to 200 steps. Every change can be undone, including layer changes. <b>Before / After</b> (or hold <kbd>\</kbd>) shows the original.</p>
+
+<h2 id="layers">2. Layers</h2>
+<p>The photo you open becomes the <b>Background</b> layer. It starts locked so you can't move it by accident. Add more images on top to combine them, for example a logo, a texture or a second photo.</p>
+<ul>
+  <li><b>Add a layer:</b> click <b>Add image</b> in the Layers panel (or Layer → Add Image as Layer…, <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>O</kbd>), or drop image files onto the open photo. PNGs with transparency work well.</li>
+  <li><b>Select</b> a layer by clicking its row; the selected layer is highlighted in blue. <b>Rename</b> it by double-clicking the name.</li>
+  <li><b>Show or hide</b> a layer with the eye. The <b>lock</b> stops it from being moved, resized or rotated.</li>
+  <li><b>Reorder</b> by dragging rows. The top of the list is the front.</li>
+  <li><b>Blend mode</b> (Normal, Multiply, Screen, Overlay, Darken, Lighten) and <b>Opacity</b> apply to the selected layer.</li>
+  <li><b>Duplicate</b> <kbd>Ctrl</kbd>+<kbd>J</kbd> · <b>Merge down</b> <kbd>Ctrl</kbd>+<kbd>E</kbd> · <b>Flatten</b> <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> · <b>Delete</b> <kbd>Delete</kbd> · <b>Bring forward / Send backward</b> <kbd>Ctrl</kbd>+<kbd>]</kbd> / <kbd>Ctrl</kbd>+<kbd>[</kbd></li>
+</ul>
+<p><b>Move and transform.</b> Press <kbd>V</kbd> or click <b>Move</b>:</p>
+<ul>
+  <li>Click on the photo to select the top layer under the pointer, then drag to move it.</li>
+  <li>Drag a <b>corner</b> handle to resize. Hold <kbd>Shift</kbd> to keep the proportions. Edge handles stretch one side.</li>
+  <li>Drag the <b>round handle</b> above the box to rotate. Hold <kbd>Shift</kbd> to snap to 15°.</li>
+  <li>The arrow keys nudge by 1 px, or 10 px with <kbd>Shift</kbd>.</li>
+  <li>The <b>Transform</b> panel has exact X, Y, width, height and angle fields, plus Flip H, Flip V, Fit and reset.</li>
+</ul>
+<p class="tip"><b>Which layer am I editing?</b> Adjustments and looks change <b>only the selected layer</b>. The blue bar "Adjustments apply to layer …" always tells you which one. Crop and Image Size apply to the whole image, and the histogram shows all layers combined.</p>
+
+<h2 id="adjust">3. Adjustments</h2>
+<table>
+  <tr><th>Panel</th><th>What it does</th></tr>
+  <tr><td><b>Color Mode</b></td><td><b>RGB Color</b> or <b>Grayscale</b>. In grayscale, the Red/Green/Blue mixer sets how each color turns into gray, like a filter on a film camera. Presets: Neutral, Red, Yellow, Green and Blue filter.</td></tr>
+  <tr><td><b>Levels</b></td><td>Set the black point, midtones and white point, plus the output range. <b>Auto levels</b> stretches the tones for you; the clip % sets how many of the extreme pixels may turn pure black or white.</td></tr>
+  <tr><td><b>Brightness / Contrast</b></td><td>Overall brightness and contrast. Pure black and pure white stay fixed.</td></tr>
+  <tr><td><b>Clarity</b></td><td>Local midtone contrast. It brings out texture and detail without clipping the shadows or highlights.</td></tr>
+  <tr><td><b>Sharpen</b></td><td>Amount, radius and threshold (unsharp mask). It sharpens brightness only, so there are no color fringes. It is applied last, at the final size.</td></tr>
+  <tr><td><b>Histogram</b></td><td>Shows the tones of the whole image, a zone bar (0 = black … X = white), and how much is clipped to pure black or white.</td></tr>
+</table>
+<p><b>Tips:</b> double-click a slider's label to reset that slider. Each panel has a <b>reset</b> button, and Edit → Reset All Adjustments (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>R</kbd>) resets everything on the selected layer.</p>
+
+<h2 id="looks">4. Looks &amp; presets</h2>
+<p><b>Looks</b> apply a full set of adjustments in one click: <b>B&amp;W High Contrast</b>, <b>B&amp;W Soft Gradation</b>, <b>B&amp;W Dramatic</b> and <b>Color Punch</b>. Apply one, then fine-tune with the sliders. <b>Save current as look…</b> keeps your own settings as a new look in this browser.</p>
+<p><b>Recipes</b> (File → Save Recipe / Load Recipe) store the same settings as a small file you can keep or share.</p>
+
+<h2 id="crop">5. Crop &amp; image size</h2>
+<ul>
+  <li><b>Crop</b>: press <kbd>C</kbd> or click <b>Crop</b>. Drag a corner or edge grip to resize, drag inside the box to move it, or drag outside to draw a new one. Hold <kbd>Shift</kbd> to keep the proportions, or pick a ratio (1:1, 4:5, 3:2, 16:9, and more). Press <kbd>Enter</kbd> to apply or <kbd>Esc</kbd> to cancel.</li>
+  <li><b>Image Size</b>: scale by %, or type a width or height in pixels. It shows the print size at 300 ppi.</li>
+</ul>
+
+<h2 id="save">6. Saving &amp; formats</h2>
+<table>
+  <tr><th>Format</th><th>Best for</th></tr>
+  <tr><td><b>JPEG</b></td><td>Sharing, the web, most print labs. Small files.</td></tr>
+  <tr><td><b>PNG</b></td><td>Lossless, and keeps transparency.</td></tr>
+  <tr><td><b>TIFF</b></td><td>Lossless print and archive standard. Grayscale images are saved as true 8-bit gray.</td></tr>
+  <tr><td><b>Photoshop PSD</b></td><td>Keeps your <b>layers</b> (names, opacity, blend mode, visibility, position). Rotations and adjustments are baked into each layer.</td></tr>
+  <tr><td><b>{{name}} Project (.kfproj)</b></td><td>Keeps <b>everything editable</b>: layers, transforms and every adjustment. Use it to continue later. It opens only in {{name}}.</td></tr>
+  <tr><td><b>WebP</b></td><td>Web images, about 30% smaller than JPEG. Not for print. (Safari can't save WebP.)</td></tr>
+  <tr><td><b>BMP</b></td><td>Older software that needs it.</td></tr>
+  <tr><td><b>PDF</b></td><td>Made through printing: see <a href="#print">Printing &amp; PDF</a>.</td></tr>
+</table>
+<ul>
+  <li><b>Layered images:</b> saving as JPEG, PNG, TIFF, WebP or BMP writes a <b>flattened copy</b>. The image stays marked as unsaved (● in the tab title) until you save it as PSD or .kfproj, so you don't lose your layers by accident.</li>
+  <li><b>Resolution:</b> the ppi you set in the <b>Export</b> panel is written into JPEG, PNG, TIFF, PSD and BMP files, so they open at the right print size.</li>
+  <li><b>No hidden data:</b> saved files carry no EXIF or GPS location data.</li>
+</ul>
+
+<h2 id="print">7. Printing &amp; PDF</h2>
+<p>File → Print… (<kbd>Ctrl</kbd>+<kbd>P</kbd>) shows a live page preview. Choose:</p>
+<ul>
+  <li>the paper size (Letter, Legal, Tabloid, A4, A3, Super B, and photo sizes from 4×6 to 20×24),</li>
+  <li>the orientation,</li>
+  <li>how the image fills the page (fit, fill, actual size, or a custom width),</li>
+  <li>margins, and an optional caption.</li>
+</ul>
+<p>It shows the print resolution and warns you when the print will look soft. Click <b>Print…</b> and your browser's print dialog opens. Pick a printer, or choose <b>Save as PDF</b> to make a PDF.</p>
+
+<h2 id="batch">8. Batch processing</h2>
+<p>File → Batch Process… (<kbd>Ctrl</kbd>+<kbd>B</kbd>), or the <b>Batch…</b> button, applies a look to many images at once:</p>
+<ol>
+  <li>Choose the images.</li>
+  <li>Pick a look, a name suffix and a format.</li>
+  <li>Click <b>Run batch</b>.</li>
+</ol>
+<p>In Chrome and Edge you can pick an output folder. Otherwise the results download as one <b>.zip</b> file. Auto levels are recalculated for each image, and your originals are never overwritten.</p>
+
+<h2 id="keys">9. Keyboard shortcuts</h2>
+<table class="keys">
+  <tr><td><kbd>Ctrl</kbd>+<kbd>O</kbd></td><td>Open</td><td><kbd>Ctrl</kbd>+<kbd>S</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd></td><td>Save / Save As</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>Undo / Redo</td><td><kbd>Ctrl</kbd>+<kbd>P</kbd></td><td>Print / PDF</td></tr>
+  <tr><td><kbd>V</kbd></td><td>Move / Transform tool</td><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd></td><td>Free Transform</td></tr>
+  <tr><td><kbd>C</kbd></td><td>Crop tool (<kbd>Enter</kbd> apply, <kbd>Esc</kbd> cancel)</td><td>Arrows / <kbd>Shift</kbd>+Arrows</td><td>Nudge layer 1 px / 10 px</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>J</kbd></td><td>Duplicate layer</td><td><kbd>Delete</kbd></td><td>Delete layer</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>E</kbd></td><td>Merge down</td><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd></td><td>Flatten image</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>]</kbd> / <kbd>Ctrl</kbd>+<kbd>[</kbd></td><td>Layer forward / backward</td><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>O</kbd></td><td>Add image as layer</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>0</kbd> / <kbd>Ctrl</kbd>+<kbd>1</kbd></td><td>Fit / 100%</td><td><kbd>Ctrl</kbd>+<kbd>=</kbd> / <kbd>Ctrl</kbd>+<kbd>-</kbd> / <kbd>Ctrl</kbd>+wheel</td><td>Zoom</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>G</kbd></td><td>Grayscale</td><td><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>L</kbd></td><td>Auto levels</td></tr>
+  <tr><td><kbd>Ctrl</kbd>+<kbd>L</kbd> / <kbd>Ctrl</kbd>+<kbd>M</kbd></td><td>Jump to Levels / Brightness-Contrast</td><td><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>R</kbd></td><td>Reset all adjustments</td></tr>
+  <tr><td><kbd>\</kbd> (hold)</td><td>Compare with original</td><td><kbd>Ctrl</kbd>+<kbd>B</kbd></td><td>Batch process</td></tr>
+  <tr><td><kbd>Alt</kbd>+<kbd>W</kbd></td><td>Close image</td><td><kbd>F1</kbd></td><td>Show shortcuts in the app</td></tr>
+</table>
+<p>{{name}} never uses keys your browser needs, such as reload (<kbd>Ctrl</kbd>+<kbd>R</kbd>, <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>R</kbd>), new tab or close tab. That is why Close Image is <kbd>Alt</kbd>+<kbd>W</kbd> and Free Transform is <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>T</kbd>. You can also reach the menus with the keyboard: <kbd>Tab</kbd> to the menu bar, <kbd>Enter</kbd> or <kbd>↓</kbd> opens a menu, the arrows move, and <kbd>Esc</kbd> closes.</p>
+
+<h2 id="privacy">10. Privacy, offline &amp; updates</h2>
+<ul>
+  <li><b>Your photos are never uploaded.</b> All editing happens in your browser, on your device, and there are no accounts, no analytics and no cookies. The page's security settings block it from contacting any other site. See the <a href="privacy.html">Privacy Notice</a>.</li>
+  <li><b>Your settings</b> (looks you save, export choices, recent files) are kept in this browser only.</li>
+  <li><b>Install it like an app:</b> in Chrome or Edge, click the install icon in the address bar (or ⋮ → <i>Install</i>). It then opens in its own window and <b>works offline</b>.</li>
+  <li><b>Updates are automatic.</b> When a new version comes out, {{name}} switches to it by itself within a few seconds. If you have a photo open or a batch running, it doesn't interrupt you: you'll see <i>"A new version of {{name}} is available — Reload"</i>, so you can save first.</li>
+  <li><b>Help → About</b> shows your version and build date.</li>
+</ul>
+
+<h2 id="browsers">11. Browsers</h2>
+<p>{{name}} works best in <b>Chrome</b> or <b>Edge</b> on a computer. Firefox and Safari work too, with a few differences:</p>
+<table>
+  <tr><th></th><th>Chrome / Edge</th><th>Firefox / Safari</th></tr>
+  <tr><td>Save / Save As</td><td>A save dialog: you choose the folder and file name</td><td>The file downloads to your Downloads folder</td></tr>
+  <tr><td>Recent files</td><td>Kept after a restart (the browser may ask for permission again)</td><td>For this session only</td></tr>
+  <tr><td>Batch output</td><td>Into a folder you pick, or one .zip</td><td>One .zip download</td></tr>
+  <tr><td>WebP export</td><td>Yes</td><td>Firefox yes; Safari no</td></tr>
+</table>
+
+<h2 id="help">12. Troubleshooting &amp; help</h2>
+<dl>
+  <dt>A button or link does nothing, or something looks out of date</dt>
+  <dd>You may be on an older cached copy. Reload the page once (or close the tab and open {{name}} again). If you see the <i>"new version available — Reload"</i> message, click <b>Reload</b>.</dd>
+  <dt>The file picker doesn't open</dt>
+  <dd>Drag the file onto the page instead. Some browsers block pickers in private windows or embedded views.</dd>
+  <dt>I saved as JPEG and my layers are gone</dt>
+  <dd>JPEG, PNG, TIFF, WebP and BMP save a flattened copy. Save as <b>PSD</b> or <b>.kfproj</b> to keep the layers (the ● in the tab title shows they aren't saved yet).</dd>
+  <dt>My print looks soft</dt>
+  <dd>The Print dialog shows the print resolution. Aim for about 240–300 ppi. Print smaller, or start from a larger image.</dd>
+  <dt>Which files can't it open?</dt>
+  <dd>RAW camera files aren't supported yet. Images larger than 120 megapixels, or wider or taller than 30,000 px, are refused with a message, because they would run the browser out of memory; make them smaller in another app first. Layer masks, groups, text and adjustment layers in PSD files open as plain layers. Saved files don't keep EXIF or ICC metadata.</dd>
+  <dt>How do I send feedback or report a problem?</dt>
+  <dd>Click <b>Feedback</b> on the toolbar (or Help → Send Feedback…), or write to <a href="mailto:feedback@kromafuse.com">feedback@kromafuse.com</a>. Tell us your browser and what you clicked; we read everything.</dd>
+</dl>
+<p class="meta">Last updated 29 November 2026. Help → About shows which version you are using.</p>

@@ -1,0 +1,45 @@
+{
+  "name": "kromafuse",
+  "version": "1.2.0",
+  "description": "Photo editor in the browser: layers, levels, color mode and channel mixer, brightness/contrast, clarity, sharpen, resize, crop, print, batch.",
+  "bin": {
+    "kromafuse": "cli/cli.js"
+  },
+  "scripts": {
+    "start": "npm run build:web && npm run serve:web",
+    "cli": "node cli/cli.js",
+    "lint": "eslint . --max-warnings=0",
+    "lint:fix": "eslint . --fix",
+    "test": "node --test \"tests/*.test.js\"",
+    "build:web": "node scripts/build-web.js",
+    "serve:web": "node scripts/serve-web.js",
+    "test:web": "node scripts/web-test.js",
+    "check": "npm run lint && npm test",
+    "brand": "electron assets/build-brand.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT",
+  "homepage": "https://kromafuse.com/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/PLATFORMAEC/kromafuse.git"
+  },
+  "bugs": {
+    "url": "https://github.com/PLATFORMAEC/kromafuse/issues"
+  },
+  "private": true,
+  "dependencies": {
+    "ag-psd": "34.1.0",
+    "jpeg-js": "0.4.4",
+    "pngjs": "7.0.0",
+    "utif": "3.1.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.4",
+    "electron": "33.2.1",
+    "eslint": "9.39.4",
+    "globals": "17.13.0"
+  }
+}

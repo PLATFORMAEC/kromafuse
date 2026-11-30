@@ -1,0 +1,32 @@
+<!-- Body of accessibility.html. The build wraps it in the site page template; {{name}} becomes the product name.
+     Markdown copy: ACCESSIBILITY.md in the company's legal records (keep both in step).
+     Update the "Known gaps" list whenever one is fixed or found; an accessibility statement that overstates conformance is worse than none. -->
+<p>Platform AEC Inc. wants {{name}} to be usable by as many people as possible, including people who use a keyboard, a screen reader, magnification or high-contrast settings.</p>
+
+<h2>Our target</h2>
+<p>We aim to meet the <a href="https://www.w3.org/TR/WCAG22/" rel="noopener noreferrer">Web Content Accessibility Guidelines (WCAG) 2.2</a> at level AA, the widely used international standard for the controls, menus, dialogs and pages of the app and this website.</p>
+<p><b>Current status: partially conformant.</b> Most of the app meets the target, but the known gaps below remain. This statement is based on our own review; it has not been independently audited.</p>
+
+<h2>What works today</h2>
+<ul>
+  <li><b>Keyboard menus.</b> Tab to the menu bar; Enter or the down arrow opens a menu, the arrow keys move through it, and Esc closes it. Help → Keyboard Shortcuts lists all the shortcuts.</li>
+  <li><b>Labels.</b> Icon buttons, sliders and number fields have text labels that screen readers announce.</li>
+  <li><b>Focus.</b> Keyboard focus is shown with a visible ring.</li>
+  <li><b>Contrast.</b> The primary buttons have a text contrast of at least 5:1.</li>
+  <li><b>The Layers panel</b> can be operated with the keyboard.</li>
+  <li><b>Alternatives to dragging.</b> Crop has Left, Right, Top and Bottom sliders. A layer's position, size and angle can be typed into number fields (X, Y, W, H, Angle). The arrow keys nudge the selected layer by 1 pixel, or 10 pixels with Shift.</li>
+  <li><b>Plain pages.</b> These legal pages are simple HTML that works with browser zoom and reader modes.</li>
+</ul>
+
+<h2>Known gaps</h2>
+<ul>
+  <li><b>Control borders are low-contrast.</b> The borders of sliders, fields and buttons measure about 1.35:1 against the panel background, below the 3:1 that WCAG asks for (success criterion 1.4.11, Non-text Contrast). We plan to strengthen them.</li>
+  <li><b>The canvas tools need a pointer.</b> Dragging the crop box and the move, resize and rotate handles on the photo needs a mouse, pen or touch. The sliders, number fields and arrow-key nudging listed above give the same results without dragging, but not every canvas gesture has a keyboard equivalent yet (success criteria 2.1.1, Keyboard, and 2.5.7, Dragging Movements).</li>
+  <li><b>No F10 shortcut for the menu bar.</b> Windows programs usually move focus to the menu bar with F10. {{name}} does not yet; use Tab to reach it.</li>
+</ul>
+<p>Some limits are inherent to a photo editor: judging the result of an edit is visual, and we cannot provide text descriptions of your own images.</p>
+
+<h2>Feedback and help</h2>
+<p>If something in {{name}} is hard to use, or you need information in another format, tell us at <b>amro@platform-aec.com</b>. Please say what you were trying to do, and which browser and assistive technology you use. We aim to reply within 10 business days.</p>
+
+<p class="meta">Effective date: 29 November 2026 · Last reviewed: 29 November 2026</p>
