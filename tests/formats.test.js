@@ -125,6 +125,22 @@ test('oversized images are refused before any pixels are allocated (TIFF, PSD, P
   assert.ok(Date.now() - t0 < 1000, 'refused at once, not after decoding');
 });
 
+test('checkFileSize: files over 1 GB (or a lower device cap) are refused with their size in MB', () => {
+  assert.equal(F.LIMITS.fileBytes, 1024 * 1024 * 1024);
+  assert.doesNotThrow(() => F.checkFileSize(600 * 1024 * 1024)); // a 600 MB layered PSD opens
+  assert.doesNotThrow(() => F.checkFileSize(F.LIMITS.fileBytes));
+  assert.throws(() => F.checkFileSize(5 * 1024 * 1024 * 1024), /the file is 5,120 MB\. .* opens files up to 1,024 MB, because/);
+  assert.throws(() => F.checkFileSize(300 * 1024 * 1024, 256 * 1024 * 1024), /up to 256 MB on this device/);
+});
+
+test('checkHeader works on just the first bytes of a file (what the app reads before loading the rest)', () => {
+  const big = PNG.sync.write(Object.assign(new PNG({ width: 4, height: 4 }), { data: Buffer.alloc(64) }));
+  big.writeUInt32BE(20000, 16); big.writeUInt32BE(20000, 20);
+  assert.throws(() => F.checkHeader(new Uint8Array(big.subarray(0, 64))), /400 MP/);
+  const j = jpeg.encode(img, 90).data;
+  assert.deepEqual(F.headerSize(new Uint8Array(j.subarray(0, Math.min(j.length, 2 * 1024 * 1024)))), { width: 13, height: 7 });
+});
+
 test('checkSize: limits are 120 MP and 30,000 px per side; nonsense sizes are refused', () => {
   assert.doesNotThrow(() => F.checkSize(11648, 8736)); // 100 MP medium format
   assert.doesNotThrow(() => F.checkSize(30000, 4000)); // long panorama

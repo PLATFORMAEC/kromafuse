@@ -121,6 +121,12 @@
     const f = await fileOf(p);
     return { path: p, name: f.name, bytes: new Uint8Array(await f.arrayBuffer()) };
   }
+  // The file's size and its first n bytes only (File.slice reads nothing else), so the app can refuse an oversized
+  // file before loading it into memory.
+  async function readHead(p, n) {
+    const f = await fileOf(p);
+    return { size: f.size, bytes: new Uint8Array(await f.slice(0, n).arrayBuffer()) };
+  }
 
   // ---------------- save ----------------
   const extOf = (n) => ((String(n).match(/\.([^.\\/]+)$/) || [])[1] || '').toLowerCase();
@@ -359,7 +365,7 @@
   }
 
   window.studio = {
-    openDialog, saveDialog, pickFolder, readFile, writeFile,
+    openDialog, saveDialog, pickFolder, readFile, readHead, writeFile,
     storeGet,
     storeSet: async (k, v) => { const s = load(); s[k] = v; save(s); return true; },
     addRecent: async (p) => {

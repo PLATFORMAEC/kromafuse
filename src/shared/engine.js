@@ -41,7 +41,7 @@
     sharpen: { amount: [0, 300], radius: [0.3, 10], threshold: [0, 50] },
   };
   // Largest image the app handles (formats.js refuses bigger files on open with the same numbers; a test checks).
-  const LIMITS = { pixels: 120e6, side: 30000, layers: 300 };
+  const LIMITS = { pixels: 120e6, side: 30000, layers: 300, fileBytes: 1024 * 1024 * 1024 };
   // Throws a readable error when a result would be too large to hold in memory.
   function checkOutput(w, h) {
     if (w > LIMITS.side || h > LIMITS.side || w * h > LIMITS.pixels) {

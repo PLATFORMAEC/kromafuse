@@ -35,7 +35,7 @@ Edits are non-destructive. Your source file is never changed unless you explicit
 Large images preview on a 1600 px proxy, while zooming past that and saving both use full resolution.
 Press `F1` to see all keyboard shortcuts. The full **User guide** is at https://kromafuse.com/guide (Help → User Guide); keep `src/web/guide.html` in step with this README when features change.
 
-**Size limit:** images up to 120 megapixels and 30,000 px per side (larger ones are refused with a message instead of running the browser out of memory).
+**Size limits:** files up to 1 GB (256 MB on iPhone and iPad), and images up to 120 megapixels and 30,000 px per side. Larger ones are refused at once with a message, before they are loaded, instead of running the browser out of memory.
 
 **Not yet supported:** RAW camera files; layer masks, layer groups, text and adjustment layers (PSD groups open as plain layers, and layers without pixels are skipped). Saved files do not keep EXIF or ICC metadata.
 

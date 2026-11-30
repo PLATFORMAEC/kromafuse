@@ -172,7 +172,16 @@
   // makes the decoder allocate 1.6 GB and crashes the tab, losing whatever else was open. So every decoder reads the
   // dimensions from the header first and refuses anything over these limits before a single pixel is allocated.
   // 120 MP covers 100 MP medium-format cameras; 30,000 px per side is also the PSD writer's limit.
-  const LIMITS = { pixels: 120e6, side: 30000, layers: 300 };
+  // fileBytes: 1 GB. The largest image allowed (120 MP) as an uncompressed 16-bit TIFF is about 720 MB; past ~1 GB a
+  // browser tab struggles to hold the file and its decoded pixels at once. The app passes a lower cap on phones.
+  const LIMITS = { pixels: 120e6, side: 30000, layers: 300, fileBytes: 1024 * 1024 * 1024 };
+  const MB = (n) => Math.ceil(n / 1048576).toLocaleString('en-US');
+  function checkFileSize(size, max = LIMITS.fileBytes) {
+    if (size > max) {
+      throw new Error(`the file is ${MB(size)} MB. ${product.name} opens files up to ${MB(max)} MB${max < LIMITS.fileBytes ? ' on this device' : ''}, ` +
+        'because a larger file would run the browser out of memory. Make it smaller (fewer layers, 8-bit, or compressed) in another app first.');
+    }
+  }
   function checkSize(w, h) {
     if (!(w > 0 && h > 0) || !Number.isFinite(w * h)) throw new Error('the file has no valid image size');
     if (w > LIMITS.side || h > LIMITS.side || w * h > LIMITS.pixels) {
@@ -347,7 +356,7 @@
 
   return {
     tiff, psd, bmp, setJpegDpi, setPngDpi,
-    FORMATS, readableExts, writableFormats, formatOfPath, sniff, LIMITS, checkSize, headerSize, checkHeader,
+    FORMATS, readableExts, writableFormats, formatOfPath, sniff, LIMITS, checkSize, checkFileSize, headerSize, checkHeader,
     toArrayBuffer, decodeTiff, decodePsd, encodePsdLayers, decodePsdLayers, initAgPsdForNode, encode, withDpi, escapeHtml, printPageHtml,
   };
 });

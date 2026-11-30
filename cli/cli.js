@@ -35,7 +35,7 @@ function decode(buf, name) {
     default: throw new Error('Unsupported format (JPG, PNG, TIFF, PSD): ' + name);
   }
 }
-const load = (file) => decode(fs.readFileSync(file), file);
+const load = (file) => { F.checkFileSize(fs.statSync(file).size); return decode(fs.readFileSync(file), file); }; // size first, then read
 
 function pngBytes(img) {
   const p = new PNG({ width: img.width, height: img.height });
@@ -58,6 +58,7 @@ function save(img, file, { quality = 95, ppi = 300, gray = false } = {}) {
 
 // A layered document from a layer-stack JSON / .kfproj file, a layered PSD, or any single image.
 function loadDoc(file) {
+  F.checkFileSize(fs.statSync(file).size);
   const buf = fs.readFileSync(file), dir = path.dirname(path.resolve(file)), sources = {};
   const kind = F.sniff(buf);
   if (kind === 'isproj' || /\.json$/i.test(file)) {

@@ -192,6 +192,20 @@
   // blank. There, photos the browser decodes open scaled down to fit (with a note); larger TIFF/PSD files are refused.
   const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const DEVICE_MAX = IOS ? 4096 * 4096 : Infinity;
+  const FILE_MAX = IOS ? 256 * 1024 * 1024 : F.LIMITS.fileBytes; // a phone tab has far less memory
+  // Every file the app opens goes through here: its size and the first 2 MB are checked BEFORE the whole file is
+  // loaded, so a 5 GB file, or a small file declaring 400 MP, is refused at once instead of exhausting memory.
+  async function readChecked(p) {
+    const h = await api.readHead(p, 2 * 1024 * 1024);
+    F.checkFileSize(h.size, FILE_MAX);
+    const kind = F.sniff(h.bytes);
+    if (kind && kind !== 'isproj') {
+      const s = F.checkHeader(h.bytes);
+      // On a phone, files the browser can't scale while decoding (TIFF, PSD) must fit as they are.
+      if (s && (kind === 'tiff' || kind === 'psd') && s.width * s.height > DEVICE_MAX) throw tooBigForDevice(s.width, s.height);
+    }
+    return api.readFile(p);
+  }
   const tooBigForDevice = (w, h) => new Error(`the image is ${w} × ${h} px, more than this device's browser can hold (about ${Math.round(DEVICE_MAX / 1e6)} MP). Open it on a computer instead.`);
   // One flat image (PSDs give their flattened composite).
   async function decode(bytes) {
@@ -243,7 +257,7 @@
     if (kind === 'isproj') {
       const { doc, refs } = L.readProject(new TextDecoder().decode(b)), ids = {};
       for (const [id, r] of Object.entries(refs)) {
-        ids[id] = put(await decode(r.file ? (await api.readFile(resolvePath(dirName(path), r.file))).bytes : b64ToBytes(r.data)));
+        ids[id] = put(await decode(r.file ? (await readChecked(resolvePath(dirName(path), r.file))).bytes : b64ToBytes(r.data)));
       }
       doc.layers.forEach((l) => { l.src = ids[l.src]; });
       return { state: L.normalizeDoc(doc, (s) => [sources[s].full.width, sources[s].full.height]), sources, notes: [] };
@@ -269,7 +283,7 @@
     if (!(await confirmDiscard())) return;
     busy(true, 'Opening…');
     try {
-      const f = await api.readFile(p);
+      const f = await readChecked(p);
       const { state, sources, notes } = await decodeDocument(f.bytes, f.path);
       const c = state.canvas, m = Math.max(c.width, c.height);
       st.doc = { id: ++docSeq, path: f.path, name: f.name, state, sources, proxyScale: m > PROXY_MAX ? PROXY_MAX / m : 1,
@@ -322,7 +336,7 @@
     const added = [];
     try {
       for (const p of paths) {
-        try { added.push({ p, img: await decode((await api.readFile(p)).bytes) }); } catch (e) { toast(`Couldn't add ${baseName(p)}: ${e.message || e}`); }
+        try { added.push({ p, img: await decode((await readChecked(p)).bytes) }); } catch (e) { toast(`Couldn't add ${baseName(p)}: ${e.message || e}`); }
       }
       if (!added.length) return;
       const c = canvasSize();
@@ -782,7 +796,7 @@
     const [p] = await api.openDialog({ title: 'Load recipe', json: true });
     if (!p) return;
     try {
-      const r = JSON.parse(new TextDecoder().decode((await api.readFile(p)).bytes));
+      const r = JSON.parse(new TextDecoder().decode((await readChecked(p)).bytes));
       applyLook(r.settings || r, true);
     } catch { toast('That file is not a valid recipe.'); }
   }
@@ -1246,7 +1260,7 @@
             const name = baseName(f), outName = `${stem(name)}${suffix}.${FORMATS[fmt].ext}`, outPath = zipped ? outName : `${outDir}\\${outName}`;
             try {
               if (!zipped && outPath.toLowerCase() === f.toLowerCase()) throw new Error('would overwrite the source');
-              const img = await decode((await api.readFile(f)).bytes);
+              const img = await decode((await readChecked(f)).bytes);
               await new Promise((r) => setTimeout(r, 0));
               let out = E.process(img, look);
               if (!FORMATS[fmt].alpha) out = L.flatten(out);
