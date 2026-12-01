@@ -127,10 +127,10 @@ function build(dir, built) {
     !!ph && ph.stageW >= ph.inner[0] - 10 && ph.stageH >= 280 && ph.panelTop >= ph.stageBottom - 1 && ph.scrollW <= ph.inner[0], S.phoneLayout);
   check('phone: the menu bar is on top and the toolbar is one row', !!ph && ph.menu[0] === 0 && ph.menu[1] >= 20 && ph.toolbar[0] >= ph.menu[1] - 1 && ph.toolbar[1] <= 60, ph && JSON.stringify({ menu: ph.menu, toolbar: ph.toolbar, inner: ph.inner }));
   const mx = S.mixSwitch ? JSON.parse(S.mixSwitch) : null;
-  check('color mode: in RGB Color the channel mix is hidden and Vibrance works without switching to Grayscale (no button jump)',
-    !!mx && mx.rgb.gray === false && mx.rgb.mixHidden && mx.rgb.vibOk && mx.rgb.stillRgb, S.mixSwitch);
-  check('color mode: in Grayscale the channel mix shows, Color is disabled, and moving the mix keeps Grayscale',
-    !!mx && mx.gray.mixShown && mx.gray.vibDisabled && mx.gray.stillGray, S.mixSwitch);
+  check('color mode: in RGB Color the Red/Green/Blue color balance shows (gray mix hidden), and moving it or Vibrance keeps RGB (no jump)',
+    !!mx && mx.rgb.gray === false && mx.rgb.mixHidden && mx.rgb.balanceShown && mx.rgb.vibOk && mx.rgb.stillRgb, S.mixSwitch);
+  check('color mode: in Grayscale the tonal mix shows (color balance hidden), Color is disabled, and moving the mix keeps Grayscale',
+    !!mx && mx.gray.mixShown && mx.gray.balanceHidden && mx.gray.vibDisabled && mx.gray.stillGray, S.mixSwitch);
   check('update: the old cache is deleted', Array.isArray(S.caches) && S.caches.length === 1, S.caches);
   check('About shows the new build after the update', !!S.about2 && S.about2.includes(new Date(builtB).getFullYear()), S.about2);
   // privacy: nothing but the local server, ever

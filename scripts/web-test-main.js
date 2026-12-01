@@ -402,12 +402,14 @@ app.whenReady().then(async () => {
     R.steps.mixSwitch = await js(`(async () => {
       const q = (s) => document.querySelector(s), on = (m) => q('[data-mode="' + m + '"]').classList.contains('on');
       const rowHidden = () => q('#s_mode_mixR').closest('.row').hidden && q('#filters').hidden;
-      const rgb = { gray: on('gray'), mixHidden: rowHidden(), vibOk: !q('#s_color_vibrance').disabled };
+      const balShown = () => !q('#s_balance_red').closest('.row').hidden;
+      const rgb = { gray: on('gray'), mixHidden: rowHidden(), balanceShown: balShown(), vibOk: !q('#s_color_vibrance').disabled };
       const v = q('#s_color_vibrance'); v.value = 40; v.dispatchEvent(new Event('input', { bubbles: true }));
+      const r = q('#s_balance_red'); r.value = 50; r.dispatchEvent(new Event('input', { bubbles: true }));
       rgb.stillRgb = on('rgb');
       q('[data-mode="gray"]').click(); await new Promise((r) => setTimeout(r, 50));
       const s = q('#s_mode_mixR'); s.value = 70; s.dispatchEvent(new Event('input', { bubbles: true }));
-      const gray = { mixShown: !rowHidden(), vibDisabled: q('#s_color_vibrance').disabled, stillGray: on('gray') };
+      const gray = { mixShown: !rowHidden(), balanceHidden: !balShown(), vibDisabled: q('#s_color_vibrance').disabled, stillGray: on('gray') };
       q('[data-mode="rgb"]').click();
       return JSON.stringify({ rgb, gray }); })()`);
     await reload(); // the notice is shown once only

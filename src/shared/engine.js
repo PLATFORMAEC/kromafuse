@@ -23,6 +23,7 @@
       levels: { inBlack: 0, inWhite: 255, gamma: 1, outBlack: 0, outWhite: 255, auto: false, autoClip: 0.1 },
       tone: { brightness: 0, contrast: 0 },                       // -100..100 each
       color: { saturation: 0, vibrance: 0 },                      // -100..100 each (no effect in grayscale)
+      balance: { red: 0, green: 0, blue: 0 },                     // color balance, -100..100 each (RGB only)
       clarity: { amount: 0, radius: 40 },                         // local midtone contrast
       sharpen: { amount: 0, radius: 1, threshold: 0 },            // unsharp mask: %, px, levels
     };
@@ -39,6 +40,7 @@
     levels: { inBlack: [0, 254], inWhite: [1, 255], gamma: [0.2, 3], outBlack: [0, 255], outWhite: [0, 255], autoClip: [0, 2] },
     tone: { brightness: [-100, 100], contrast: [-100, 100] },
     color: { saturation: [-100, 100], vibrance: [-100, 100] },
+    balance: { red: [-100, 100], green: [-100, 100], blue: [-100, 100] },
     clarity: { amount: [0, 100], radius: [5, 120] },
     sharpen: { amount: [0, 300], radius: [0.3, 10], threshold: [0, 50] },
   };
@@ -306,6 +308,15 @@
     if (s.mode.grayscale) grayscale(img, s.mode);
     return img;
   }
+  // ---------- color balance (RGB only) ----------
+  // Each slider scales its channel: +100 = 50 % more of that color, −100 = 50 % less, 0 = untouched.
+  function balance(img, b) {
+    if (!b.red && !b.green && !b.blue) return img;
+    const kr = 1 + b.red / 200, kg = 1 + b.green / 200, kb = 1 + b.blue / 200, d = img.data;
+    for (let i = 0; i < d.length; i += 4) { d[i] *= kr; d[i + 1] *= kg; d[i + 2] *= kb; } // Uint8ClampedArray clamps
+    return img;
+  }
+
   // ---------- color: saturation and vibrance ----------
   // Each pixel moves toward (or away from) its own luminance. Saturation scales every color equally (−100 = gray).
   // Vibrance scales by how muted the pixel already is, so dull colors gain much and strong ones (skin, bright amber)
@@ -331,7 +342,7 @@
     const lv = Object.assign({}, s.levels);
     if (lv.auto) Object.assign(lv, autoRange(img, lv.autoClip));
     applyLUT(img, toneLUT(lv, s.tone));
-    if (!s.mode.grayscale) saturate(img, s.color);
+    if (!s.mode.grayscale) { balance(img, s.balance); saturate(img, s.color); }
     unsharp(img, s.clarity.amount, s.clarity.radius * rs, 0, true);
     unsharp(img, s.sharpen.amount, s.sharpen.radius * rs, s.sharpen.threshold, false);
     return img;

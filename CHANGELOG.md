@@ -7,6 +7,7 @@ All notable changes to Kromafuse (formerly Image Studio). The format follows [Ke
 
 ## [Unreleased]
 ### Added
+- **Color balance in RGB Color:** the Red/Green/Blue sliders add or remove that color. In Grayscale the same panel shows the tonal mix (how each color turns gray) and the filter buttons. Each mode shows only its own sliders, and only the RGB Color / Grayscale buttons change the mode.
 - **Color panel: Vibrance and Saturation** (per layer, in recipes, looks and projects). Vibrance enriches muted colors and spares strong ones; Saturation changes all colors equally (−100 = gray). The Color Punch look now adds a little vibrance. Moving a Color slider in Grayscale switches back to RGB Color. At 0 nothing changes, so existing edits are pixel-identical.
 
 ### Fixed

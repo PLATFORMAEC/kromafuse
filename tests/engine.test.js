@@ -176,3 +176,13 @@ test('color: saturation −100 is gray, 0 is untouched, +100 intensifies; vibran
   assert.deepEqual(run(px(200, 120, 40), { saturation: 80 }, { grayscale: true }), run(px(200, 120, 40), {}, { grayscale: true }), 'no effect in grayscale');
   assert.equal(E.normalize({ color: { saturation: 900 } }).color.saturation, 100, 'clamped');
 });
+
+test('color balance: Red/Green/Blue scale their channel in RGB only; 0 is untouched', () => {
+  const px = () => ({ width: 1, height: 1, data: new Uint8ClampedArray([100, 100, 100, 255]) });
+  const run = (balance, mode) => Array.from(E.process(px(), { balance, mode }).data.slice(0, 3));
+  assert.deepEqual(run({}), [100, 100, 100]);
+  assert.deepEqual(run({ red: 100 }), [150, 100, 100], '+100 = 50 % more red');
+  assert.deepEqual(run({ blue: -100 }), [100, 100, 50], '−100 = 50 % less blue');
+  assert.deepEqual(run({ red: 100 }, { grayscale: true }), run({}, { grayscale: true }), 'no effect in grayscale');
+  assert.equal(E.normalize({ balance: { green: -500 } }).balance.green, -100, 'clamped');
+});

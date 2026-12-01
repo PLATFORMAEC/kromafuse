@@ -127,10 +127,12 @@
     // Show each control only where it does something; only the RGB Color / Grayscale buttons change the mode.
     const gray = st.settings.mode.grayscale;
     $('#filters').hidden = !gray;
+    // RGB Color: Red/Green/Blue are the color balance. Grayscale: they are the tonal mix (how each color turns gray).
     for (const k of ['mixR', 'mixG', 'mixB']) $(`#s_mode_${k}`).closest('.row').hidden = !gray;
+    for (const k of ['red', 'green', 'blue']) $(`#s_balance_${k}`).closest('.row').hidden = gray;
     $('#mixNote').textContent = gray
-      ? 'Channel mix sets how each color turns into gray. A total near 100 keeps brightness.'
-      : 'Switch to Grayscale to choose how colors turn into gray (filters and channel mix).';
+      ? 'Tonal mix: how bright each color becomes in gray. A total near 100 keeps brightness.'
+      : 'Color balance: slide right for more of a color, left for less.';
     for (const k of ['saturation', 'vibrance']) $(`#s_color_${k}`).disabled = gray;
     $('#colorNote').textContent = gray
       ? 'Vibrance and saturation apply in RGB Color.'
@@ -1447,6 +1449,15 @@
     e.preventDefault();
     const g = btn.closest('details').dataset.group;
     if (g === 'transform') { resetTransform(); return; }
+    // Color Mode's reset clears what the current mode shows (RGB: color balance; Grayscale: the tonal mix) and
+    // keeps the mode itself.
+    if (g === 'mode') {
+      edit(() => {
+        if (st.settings.mode.grayscale) Object.assign(st.settings.mode, { mixR: 30, mixG: 59, mixB: 11 });
+        else setGroup('balance', E.defaults().balance);
+      });
+      return;
+    }
     edit(() => { setGroup(g, E.defaults()[g]); });
   }));
   $$('[data-mode]').forEach((b) => b.addEventListener('click', () => run(b.dataset.mode === 'gray' ? 'modeGray' : 'modeRGB')));
