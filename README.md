@@ -28,7 +28,7 @@ To run your own copy from this folder, `npm start` builds the site and serves it
 | **Undo / Redo** | `Ctrl+Z` / `Ctrl+Y`, up to 200 steps. Every layer change (add, move, blend, rename, merge…) can be undone. |
 | **Save** | `Ctrl+S` / `Ctrl+Shift+S` save at full resolution. The app asks before it overwrites an original. Formats:<br>• **JPEG**: universal, small files.<br>• **PNG**: lossless.<br>• **TIFF**: lossless print standard; grayscale edits are saved as true 8-bit gray.<br>• **Photoshop PSD**: keeps your layers (names, opacity, blend mode, visibility, position). Per-layer adjustments and rotations are baked into the layer pixels.<br>• **Kromafuse Project (.kfproj)**: keeps everything editable — layers, transforms and every per-layer adjustment. Opens only in Kromafuse (and the CLI).<br>• **PDF**: one page sized to the image, made through the browser's print dialog (choose **Save as PDF**).<br>• **WebP**: modern web format, about 30% smaller than JPEG, not for print.<br>• **BMP**<br>PNG and WebP keep transparent areas transparent; JPEG, TIFF, BMP, PDF and print put them on white. Saving a layered image as JPEG/PNG/TIFF/WebP/BMP/PDF writes a flattened copy, and the image stays marked unsaved until you save it as PSD or .kfproj, so the layers are not lost by accident.<br>The **Resolution** (ppi) set in Export is written into JPEG, PNG, TIFF, PSD, and BMP files, so they open at the right print size. |
 | **Print / PDF** | File → Print… (`Ctrl+P`) shows a live page preview. Options:<br>• Paper: Letter, Legal, Tabloid, Super B 13×19, A4, A3, and photo sizes from 4×6 to 20×24.<br>• Orientation.<br>• Fit, Fill, actual size, or a custom width.<br>• Margins.<br>• An optional caption (file name or your own text).<br>It shows the effective print resolution and warns when the print will look soft. **Print…** and **Save as PDF…** both open the browser's print dialog with the page laid out in inches: choose a printer, or **Save as PDF**. |
-| **Recipes** | File → Save or Load Recipe stores the settings as JSON. The CLI and the agents use the same format. |
+| **Recipes** | File → Save or Load Recipe stores the settings as JSON. The command-line tool uses the same format. |
 | **Batch** | File → Batch Process (`Ctrl+B`) applies a look to many images. In Chrome/Edge you can pick an output folder; otherwise (or if you don't pick one) the results download as one **.zip** file. |
 
 Edits are non-destructive. Your source file is never changed unless you explicitly save over it.
@@ -46,7 +46,7 @@ All editing runs inside your browser, on your device.
 - **Install it** like an app: in Chrome/Edge use the install icon in the address bar (or ⋮ → *Install*). It then opens in its own window and **works offline**.
 - **Updates are automatic.** When a new version is published, the app switches to it by itself within seconds. If you have a photo open or a batch running, it never interrupts you; it asks first: *"A new version is available — Reload"*.
 - **Help → About** shows the version and the build date.
-- **Privacy:** your photos are never uploaded. All editing runs inside the browser on your device. The page has no server to send photos to, uses no analytics, no cookies and no third-party requests, and its Content-Security-Policy (`connect-src 'self'`) blocks any attempt to contact another site. Settings and looks are kept in the browser's local storage. Exported files carry **no EXIF or GPS metadata**.
+- **Privacy:** Kromafuse never uploads your photos. All editing runs inside the browser on your device. Kromafuse has no upload feature and no server that receives photos. It uses no analytics, no cookies and no third-party requests, and its Content-Security-Policy (`connect-src 'self'`) stops the page from loading from, or sending data to, other sites in the background. Settings and looks are kept in the browser's local storage. Exported files carry **no EXIF or GPS metadata**.
 - Menus are in the page (File, Edit, Image, Layer, View, Help). Where the browser reserves the usual key, the shortcut differs: **Close Image** is `Alt+W` (not `Ctrl+W`) and **Free Transform** is `Ctrl+Alt+T` (not `Ctrl+T`). `Tab` reaches the menu bar; `Enter`/`↓` opens a menu, the arrow keys move, `Esc` closes.
 
 ### Browser differences
@@ -73,30 +73,9 @@ npm run test:web      # builds, serves and drives the site in Chromium (offline,
 `dist-web/` holds the page, the shared modules, the three libraries it loads (ag-psd, UTIF, pako — copied from `node_modules`, never from a CDN), the service worker, the manifest and icons, `licenses.html`, `privacy.html`, `terms.html`, `accessibility.html`, and `_headers` (security headers; Netlify applies them).
 `npm run test:web` and `npm run brand` use Electron, a dev dependency, as a test browser and an offscreen logo renderer. It is not part of the product.
 
-### Deploy (how updates reach users)
-**Merge to `main` → the site updates.** `.github/workflows/deploy-web.yml` deploys the web version after CI (lint, tests and the browser test) passes on `main`, publishing exactly the tested commit. Open copies of the app switch to the new build by themselves, or offer *Reload* when work is open.
-
-**Netlify (primary).** One-time setup (use the **Platform AEC Inc.** team, so the company is the account holder):
-1. In Netlify: **Add new project → Deploy manually**, drop any small folder to create the project, then rename it (e.g. `kromafuse`). Future deploys come from GitHub.
-2. **Project configuration → General → Project details**: copy the **Project ID** (the site ID).
-3. **User settings → Applications → Personal access tokens → New access token**: copy the token.
-4. In GitHub: **Settings → Secrets and variables → Actions → New repository secret**: `NETLIFY_AUTH_TOKEN` (the token) and `NETLIFY_SITE_ID` (the Project ID).
-5. Push to `main` (or run the workflow by hand: **Actions → Deploy web → Run workflow**). The site appears at `https://<project>.netlify.app`.
-   The deploy runs only after the tests pass. Without the secrets, the workflow still builds and tests, and skips the deploy with a notice.
-   Keep **Netlify Analytics** and any **snippet injection** off: the privacy notice promises no analytics, and the CSP would block injected scripts anyway.
-
-**Custom domain (Netlify).** Project → **Domain management → Add a domain** → `kromafuse.com` (Netlify adds `www` too). Then at the registrar (Namecheap → Domain List → kromafuse.com → **Advanced DNS**) either:
-- point the domain at Netlify: an `A` record `@ → 75.2.60.5` and a `CNAME` record `www → <project>.netlify.app` (check the exact values Netlify shows in Domain management), or
-- use Netlify DNS: in Netlify choose **Set up Netlify DNS**, then in Namecheap set **Nameservers → Custom DNS** to the four Netlify nameservers it lists.
-
-HTTPS (Let's Encrypt) is automatic once DNS resolves. `src/shared/product.js` already points at `https://kromafuse.com/`.
-
-**GitHub Pages (alternative).** Set the repository variable `DEPLOY_TARGET` = `github-pages`, then **Settings → Pages → Build and deployment → Source: GitHub Actions**. The site appears at `https://<org>.github.io/<repo>/`. For a custom domain set the variable `WEB_CNAME` (e.g. `kromafuse.com`; the build writes a `CNAME` file), add it under **Settings → Pages → Custom domain**, and at your DNS provider create `A` records for the bare domain to `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153` (or a `CNAME` `www → <org>.github.io`); then tick **Enforce HTTPS**. Notes: GitHub Pages ignores `_headers` (the page's own CSP still applies); GitHub's terms restrict commercial use of Pages, and Pages for a *private* repository needs a paid GitHub plan.
-
-**Legal pages** (`src/web/privacy.html`, `terms.html`, `accessibility.html`, `trademarks.html`) are published, effective 29 November 2026. A test fails the build if any of them shows draft text or an unfilled `[placeholder]`. The privacy text assumes Netlify with Netlify Analytics **off**: update it before turning on any analytics or moving hosts. The app's own license (MIT) is in `LICENSE` and appears on `licenses.html` automatically.
 
 ## Command line
-For batch work and the agents; it is a developer tool and not part of the web app. It uses the same engine, layers and format code as the app, so results match exactly.
+For batch and scripted work; it is a developer tool and not part of the web app. It uses the same engine, layers and format code as the app, so results match exactly.
 ```
 node cli/cli.js process "<in>" "<out.jpg|.png|.tif|.psd|.bmp>" --recipe recipes/bw-high-contrast.json [--quality 97] [--ppi 300]
 node cli/cli.js compose "<stack.json | project.kfproj | layered.psd>" "<out.jpg|.png|.tif|.psd|.bmp|.kfproj>" [--quality 97] [--ppi 300]
@@ -142,7 +121,7 @@ src/renderer/          UI: index.html, app.css, app.js
 src/shared/menu.js     the menu bar and its shortcuts, defined once
 src/shared/product.js  product name, tagline, site URL (rename here)
 src/renderer/platform-web.js  the platform adapter: files, print, settings, menu bar, updates (browser APIs)
-src/web/               service worker, legal page drafts, license notices
+src/web/               service worker, legal pages, license notices
 scripts/build-web.js   npm run build:web → dist-web/
 scripts/web-test*.js   npm run test:web (drives the built site in Chromium)
 cli/cli.js             command-line interface

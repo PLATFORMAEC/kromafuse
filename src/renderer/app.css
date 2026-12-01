@@ -213,7 +213,7 @@ ul.menu button { width: 100%; display: flex; justify-content: space-between; gap
   padding: 5px 10px; text-align: left; color: var(--text); white-space: nowrap; }
 ul.menu button:hover:not(:disabled), ul.menu button:focus-visible { background: var(--accent2); color: #fff; outline: none; }
 ul.menu button .k { color: var(--dim); font-size: 12px; }
-ul.menu button:hover .k, ul.menu button:focus-visible .k { color: #e6efff; }
+ul.menu button:hover .k, ul.menu button:focus-visible .k { color: #fff; } /* #e6efff was 4.39:1 on the highlight; white is 5.1:1 (WCAG AA) */
 ul.menu ul.sub { display: none; position: absolute; left: 100%; top: -5px; max-width: 420px; }
 ul.menu ul.sub button .l { overflow: hidden; text-overflow: ellipsis; }
 ul.menu li.has-sub:hover > ul.sub, ul.menu li.has-sub.show > ul.sub { display: block; }

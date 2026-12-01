@@ -152,3 +152,29 @@ test('checkSize: limits are 120 MP and 30,000 px per side; nonsense sizes are re
 test('escapeHtml escapes markup', () => {
   assert.equal(F.escapeHtml('<b>"A&B"</b>'), '&lt;b&gt;&quot;A&amp;B&quot;&lt;/b&gt;');
 });
+
+// ---------------- crafted TIFFs (from the 2026-12-01 red-team probes) ----------------
+// A minimal little-endian TIFF: one strip, the given tags, then the strip bytes.
+function tinyTiff(W, H, tags, strip) {
+  const n = tags.length + 4, ifd = 8, dataOff = ifd + 2 + n * 12 + 4, buf = Buffer.alloc(dataOff + strip.length);
+  buf.write('II', 0); buf.writeUInt16LE(42, 2); buf.writeUInt32LE(ifd, 4); buf.writeUInt16LE(n, ifd);
+  let p = ifd + 2; const e = (t, ty, c, v) => { buf.writeUInt16LE(t, p); buf.writeUInt16LE(ty, p + 2); buf.writeUInt32LE(c, p + 4); ty === 3 ? buf.writeUInt16LE(v, p + 8) : buf.writeUInt32LE(v, p + 8); p += 12; };
+  const all = [[256, 4, 1, W], [257, 4, 1, H], ...tags, [273, 4, 1, dataOff], [279, 4, 1, strip.length]].sort((a, b) => a[0] - b[0]);
+  all.slice(0, n).forEach((t) => e(...t)); buf.writeUInt32LE(0, p); strip.copy(buf, dataOff);
+  return new Uint8Array(buf);
+}
+test('TIFF: a deflate strip that inflates far beyond the image size is refused, not decoded into gigabytes', () => {
+  const zlib = require('zlib');
+  const bomb = tinyTiff(100, 100, [[258, 3, 1, 8], [259, 3, 1, 8], [262, 3, 1, 1], [277, 3, 1, 1], [278, 4, 1, 100]], zlib.deflateSync(Buffer.alloc(64 * 1048576)));
+  const before = process.memoryUsage().arrayBuffers;
+  assert.throws(() => F.decodeTiff(bomb, UTIF), /compressed data larger than its image/);
+  assert.ok(process.memoryUsage().arrayBuffers - before < 32 * 1048576, 'did not inflate the whole bomb');
+  // An honest deflate TIFF still decodes exactly.
+  const px = Buffer.from(Array.from({ length: 16 }, (_, i) => i * 15));
+  const ok = F.decodeTiff(tinyTiff(4, 4, [[258, 3, 1, 8], [259, 3, 1, 8], [262, 3, 1, 1], [277, 3, 1, 1], [278, 4, 1, 4]], zlib.deflateSync(px)), UTIF);
+  assert.equal(ok.width, 4); assert.equal(ok.data[4 * 5], px[5]);
+});
+test('TIFF: an absurd BitsPerSample layout (8 samples × 32 bits) is refused before allocating', () => {
+  const t = tinyTiff(10000, 10000, [[258, 3, 8, 32], [259, 3, 1, 1], [262, 3, 1, 2], [277, 3, 1, 8], [278, 4, 1, 10000]], Buffer.alloc(4));
+  assert.throws(() => F.decodeTiff(t, UTIF), /unsupported sample layout/);
+});

@@ -1,8 +1,8 @@
 // Kromafuse brand: black & white "KF" monogram, fused. The K's arms land on the F's stem and stop flush with it,
 // so the two letters share their top and bottom joints ("fuse"). Even monoline stroke (W), square ends, every
 // stroke clipped to the cap line (y=18) and baseline (y=82) so diagonal ends sit flat. viewBox 100x100.
-// (The Image Studio "iS" mark this replaces was drawn from Amro's sketch, LOGO/IMAGE STUDIO LOGO.png.)
-const W = 10; // stroke weight (was 7; Amro wanted the mark heavier and the wordmark lighter)
+// Replaces the earlier Image Studio "iS" mark.
+const W = 10; // stroke weight
 // Geometry follows W so the joints stay flush at any weight. Cap line y=18, baseline y=82.
 const KX = 18 + W / 2;                 // K stem centre (left edge at x=18)
 const FX = 55 + W / 2;                 // F stem centre (left edge at x=55)

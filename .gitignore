@@ -5,3 +5,5 @@ dist-web/
 Thumbs.db
 desktop.ini
 .playwright-mcp/
+# launch/marketing images (personal photos): never committed, the repo is public
+launch/

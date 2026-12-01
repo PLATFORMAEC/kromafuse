@@ -8,7 +8,6 @@ The Kromafuse **code** is open source under the MIT License (see `LICENSE`). Tha
 
 - Say truthfully that your work is "based on Kromafuse", "a fork of Kromafuse" or "compatible with Kromafuse".
 - Use the name "Kromafuse" in plain text to refer to the official project, for example in articles, reviews, tutorials and package listings.
-- Redistribute **unmodified** official builds under the Kromafuse name and logo, with this policy and `LICENSE` included.
 
 ## You may not, without written permission
 
@@ -20,7 +19,7 @@ The Kromafuse **code** is open source under the MIT License (see `LICENSE`). Tha
 
 ## Forks
 
-Forks are welcome. Before you distribute one, **rename it and replace the logo and icon**. Keep the MIT copyright notice in `LICENSE` and the files in `THIRD_PARTY_NOTICES.txt`, which the licenses require. Remove our name from the window title, About box, installer and publisher field.
+Forks are welcome. Before you distribute or host one, **rename it and replace the logo and icon**. Keep the MIT copyright notice in `LICENSE` and the third-party notices listed at https://kromafuse.com/licenses, which those licenses require. Remove our name and logo from the page title, About box, app manifest and any listing. Only kromafuse.com is the official Kromafuse: a copy hosted elsewhere may behave differently, for example by uploading images.
 
 ## Why
 

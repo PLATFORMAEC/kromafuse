@@ -56,7 +56,7 @@ app.whenReady().then(async () => {
       x.fillText('A free photo editor that runs in your browser', 600, 385);
       x.fillStyle = '#a0a0a6'; x.font = '300 30px "Segoe UI", system-ui, sans-serif';
       x.fillText('Layers · blend modes · levels · print · batch', 600, 445);
-      x.fillText('Your photos are never uploaded  ·  kromafuse.com', 600, 545);
+      x.fillText('Kromafuse never uploads your photos  ·  kromafuse.com', 600, 545);
       res(c.toDataURL('image/png')); }; i.onerror = rej; i.src = '${wm}'; })`);
     fs.writeFileSync(path.join(ROOT, 'assets', 'og.png'), Buffer.from(data.split(',')[1], 'base64'));
   }

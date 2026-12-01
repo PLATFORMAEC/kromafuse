@@ -52,7 +52,7 @@ fs.mkdirSync(out, { recursive: true });
 let html = read('src/renderer/index.html');
 html = replaceExactly(html, '"../shared/', '"shared/', SHARED.length, 'index.html scripts');
 // Link previews (LinkedIn, Slack, iMessage, X): absolute URLs; og.png is the 1200 × 627 card from `npm run brand`.
-const DESC = 'A free photo editor that runs in your browser. Layers, levels, crop, print and batch, and your photos are never uploaded.';
+const DESC = `A free photo editor that runs in your browser. Layers, levels, crop, print and batch. ${P.name} never uploads your photos.`;
 html = html.replace(/<title>[^<]*<\/title>/, `<title>${esc(P.name)} — ${esc(P.tagline)}</title>
 <meta name="description" content="${esc(DESC)}">
 <meta property="og:type" content="website">
@@ -139,7 +139,7 @@ ${body}
 </main></body></html>
 `;
 }
-const fragment = (f) => read(`src/web/${f}`).replace(/<!--[\s\S]*?-->\s*/, '').replace(/\{\{name\}\}/g, esc(P.name));
+const fragment = (f) => read(`src/web/${f}`).replace(/<!--[\s\S]*?-->\s*/, '').replace(/\{\{name\}\}/g, esc(P.name)).replace(/\{\{NAME\}\}/g, esc(P.name.toUpperCase())); // {{NAME}}: inside ALL-CAPS legal text
 write('guide.html', page('User guide', fragment('guide.html')));
 write('privacy.html', page('Privacy', fragment('privacy.html')));
 write('terms.html', page('Terms of use', fragment('terms.html')));

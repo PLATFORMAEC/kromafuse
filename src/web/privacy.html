@@ -3,7 +3,7 @@
      with Netlify Web Analytics, Real User Monitoring, snippet injection and log drains all OFF. It also assumes the Netlify
      account holder is Platform AEC Inc. (so the company, not an individual, is the party to Netlify's DPA). If any of that
      changes, or the site moves to another host, rewrite the "hosting provider" and "International transfers" sections first. -->
-<p><b>The short version.</b> Your photos never leave your device. {{name}} has no accounts, no analytics, no advertising and no cookies, and we do not sell or share anyone's data. The only personal data involved is the standard technical record our hosting provider makes when your browser downloads the app's files, and, if you choose to email us, your message.</p>
+<p><b>The short version.</b> {{name}} never uploads your photos: it edits them in your browser, on your device. It has no accounts, no analytics, no advertising and no cookies, and we do not sell or share anyone's data. The only personal data involved is the standard technical record our hosting provider makes when your browser downloads the app's files, and, if you choose to email us, your message.</p>
 
 <h2>Who we are</h2>
 <p>{{name}} is published by <b>Platform AEC Inc.</b>, a Delaware corporation ("we", "us"). We run this website and the web app, and we are responsible for the small amount of personal data described here. In data-protection law we are its "controller": the party that decides why and how it is used.</p>
@@ -11,8 +11,8 @@
 
 <h2>Your photos</h2>
 <ul>
-  <li>{{name}} opens, edits, saves and prints your images <b>inside your browser, on your own device</b>. They are never uploaded to us or to anyone else. We never see them.</li>
-  <li>The page's security policy (its "Content Security Policy") only lets it load and connect to this website's own files. That is a technical lock, not just a promise: the page cannot send your images to another server. Anyone can check this in the browser's developer tools.</li>
+  <li>{{name}} opens, edits, saves and prints your images <b>inside your browser, on your own device</b>. {{name}} never uploads them, to us or to anyone else, and we never see them.</li>
+  <li>The page's security policy (its "Content Security Policy") only lets the app load files from, and connect to, this website. It is a technical safeguard that anyone can inspect in the browser's developer tools. It does not control links you choose to open, your browser extensions, or a future version of the site, and we will not change it to allow uploads without first updating this notice.</li>
   <li>Files you export are newly written and do <b>not</b> carry the original's EXIF metadata, such as camera details and GPS location. Your original file is not changed. The picture itself, and the file name you choose, can of course still reveal who or where it shows.</li>
 </ul>
 
@@ -28,14 +28,14 @@
 <p><b>When:</b> when you first load the site, when you reload it, and when an open or installed copy checks for a new version (on start-up, when you return to the tab, and about every 30 minutes while it is open). Editing a photo creates no request at all, and the app keeps working offline once it has loaded.</p>
 <p><b>Netlify's role:</b> For these request records Netlify is our "processor": under its <a href="https://www.netlify.com/pdf/netlify-dpa.pdf" rel="noopener noreferrer">Data Processing Agreement</a>, which is part of the terms we accepted, it handles them on our behalf, following our instructions, to provide the service. The agreement also lets Netlify turn them into aggregated or de-identified statistics to run, secure and improve its service. Separately, Netlify keeps data about how its own service is operating, including security, fraud and abuse data used to protect its network. For that data Netlify is an independent "controller" under its own <a href="https://www.netlify.com/privacy/" rel="noopener noreferrer">Privacy Statement</a>, not acting for us.</p>
 <p><b>Optional Netlify features we keep off:</b> We have not turned on Netlify's optional Web Analytics, Real User Monitoring, snippet injection or log drains (copying logs to another service). The site's Content Security Policy would also block any script added to the pages that way.</p>
-<p><b>How long:</b> We do not download, export or keep request logs ourselves, and we do not use them to identify anyone. Our Netlify dashboard lets us look up recent individual requests (its "Observability" view) for a short window only: the past 24 hours on our current plan. Older requests drop out of that view automatically. Netlify does not publish one fixed deletion period for its own underlying logs. Its Data Processing Agreement says they are deleted in the ordinary course of its log-retention periods.</p>
+<p><b>How long:</b> We do not download, export or keep request logs ourselves, and we do not use them to identify anyone. Our Netlify dashboard lets us look up recent individual requests (its "Observability" view) for a limited window that depends on our Netlify plan, currently up to 30 days. Older requests drop out of that view automatically. Netlify does not publish one fixed deletion period for its own underlying logs. Its Data Processing Agreement says they are deleted in the ordinary course of its log-retention periods.</p>
 <p><b>Legal basis</b> (EU and UK GDPR): our <b>legitimate interests</b> in delivering a working, secure website (Article 6(1)(f)). You have the right to object; see "Your rights" below.</p>
 
 <h2>If you email us</h2>
 <p>The app's <b>Feedback</b> button shows our address, <b>feedback@kromafuse.com</b>, and can start an email for you. Nothing is sent until you send that email yourself.</p>
 <ul>
   <li><b>What we receive:</b> your email address, your name as your email shows it, your message and anything you attach. The email the app starts for you also contains the app's version and your browser's user agent (a short text naming the browser and operating system), so we can reproduce problems. You can delete those lines before sending.</li>
-  <li><b>Who handles it:</b> our domain registrar, Namecheap, Inc. (USA), forwards mail sent to that address to the company mailbox we read it in. If you choose <b>Write in Gmail</b>, the email is written and sent in your own Google account, under Google's terms.</li>
+  <li><b>Who handles it:</b> our domain registrar, Namecheap, Inc. (USA), forwards mail sent to that address to the company mailbox we read it in, which is hosted by Microsoft 365 (Microsoft Corporation, USA). If you choose <b>Write in Gmail</b>, the email is written and sent in your own Google account, under Google's terms.</li>
   <li><b>Why, and on what basis:</b> to answer you and improve {{name}}. Legal basis (EU and UK GDPR): our legitimate interests in supporting and improving the app (Article 6(1)(f)).</li>
   <li><b>How long:</b> as long as we need it to answer you and act on the feedback, and no longer than two years. Ask us at any time to delete your emails sooner.</li>
   <li><b>Please don't</b> attach photos of other people, or anything private, unless it's needed to show a problem.</li>
@@ -50,6 +50,9 @@
 </ul>
 <p>This storage is <b>strictly necessary</b> for features you ask for. It is not used for tracking, analytics or advertising, so no consent banner is required.</p>
 <p>Recent file names can themselves be sensitive (they may name people or places), and anyone who uses your browser profile can see them. <b>To clear them:</b> choose <b>File → Open Recent → Clear Recent</b>. <b>To remove everything</b> the site has stored, clear this site's data in your browser: in Chrome or Edge, click the icon to the left of the address, then site settings, then delete data; in Firefox, Settings → Privacy &amp; Security → Cookies and Site Data → Manage Data; in Safari, Settings → Privacy → Manage Website Data. If you installed the app, uninstall it from your browser or system as well.</p>
+
+<h2>What {{name}} can't control</h2>
+<p>{{name}} never uploads your photos, but other software on your device can see or move them. Browser extensions and built-in browser assistants can read what a page shows. Folders synced by OneDrive, iCloud, Google Drive or Dropbox upload the files you save there. A cloud or network printer receives what you print. Anything you attach to an email to us reaches us and the email providers involved. These are outside {{name}} and covered by those providers' own terms.</p>
 
 <h2>What we don't do</h2>
 <ul>
@@ -71,10 +74,10 @@
 <p>We are based in the United States. Netlify serves the site from data centers in several regions, so your request is normally answered by one near you. Netlify lists the providers that host, store and log its data as located in the United States, so request records may be processed there. For data from the EU and Switzerland, Netlify's Data Processing Agreement relies on Netlify's certification under the EU-U.S. and Swiss-U.S. Data Privacy Framework, with the European Commission's Standard Contractual Clauses as the fallback. For data from the UK, it uses those Standard Contractual Clauses with the UK's International Data Transfer Addendum.</p>
 
 <h2>Security</h2>
-<p>The site is served only over HTTPS, loads no code from anyone else, and uses a strict Content Security Policy. Because your photos never reach us, a breach on our side could not expose them.</p>
+<p>The site is served only over HTTPS, loads no code from anyone else, and uses a strict Content Security Policy. We keep no copies of your photos, so there are none for a breach of our systems to expose. Like any website, the app is only as trustworthy as the version you load: every release must pass our tests before it goes live, and its source code is public.</p>
 
 <h2>Changes to this notice, and new features</h2>
 <p>If we change this notice, we will post the new version here with a new effective date. If the change is significant, the app will also tell you.</p>
 <p><b>Our firm commitment:</b> if we ever add analytics, accounts, cloud storage or any online feature, such as the planned AI assistant ("Studio Team") that would send an image or your instructions to an AI provider, we will <b>update this notice before the feature goes live</b>. We will keep any such feature off until you choose to turn it on, and we will ask for your consent wherever the law requires it.</p>
 
-<p class="meta">Effective date: 30 November 2026 · Last updated: 30 November 2026 (added "If you email us")</p>
+<p class="meta">Effective date: 30 November 2026 · Last updated: 1 December 2026 (added "If you email us" and "What Kromafuse can't control"; clarified the security policy and the log window)</p>

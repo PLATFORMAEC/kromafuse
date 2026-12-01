@@ -20,7 +20,7 @@ const strict = {
 };
 
 module.exports = [
-  { ignores: ['node_modules/**', 'LOGO/**', 'dist-web/**'] },
+  { ignores: ['node_modules/**', 'LOGO/**', 'dist-web/**', 'launch/**'] }, // launch/: local marketing files, never committed
   js.configs.recommended,
   { // shared UMD modules: run in both browser and Node
     files: ['src/shared/**/*.js'],

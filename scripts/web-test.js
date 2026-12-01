@@ -108,6 +108,9 @@ function build(dir, built) {
   check('save picker offers the chosen format first', /"description":"Photoshop PSD"/.test((S.fsaSaveTypes || '').split('},')[0] || ''), S.fsaSaveTypes && S.fsaSaveTypes.slice(0, 120));
   check('an oversized image (header claims 20000 × 20000) is refused with a clear message and the open work keeps its layers',
     !!S.sizeBomb && /20,000 × 20,000 px/.test(JSON.parse(S.sizeBomb).toast) && JSON.parse(S.sizeBomb).layers === 2, S.sizeBomb);
+  const bf = S.batchFolder ? JSON.parse(S.batchFolder) : null;
+  check('batch into a folder never replaces an existing file (saved as "… (2).jpg"; the existing file is intact)',
+    !!bf && bf.keptSize === 5 && bf.names.includes('photo - edited (2).jpg') && /photo - edited \(2\)\.jpg/.test(bf.log) && bf.closeEnabled, S.batchFolder);
   check('choosing the source photo in the save picker asks before overwriting', S.overwriteGuard === 'Replace the original?' && S.sourceUntouched === true, S.overwriteGuard);
   check('unsaved-changes guard (beforeunload) fired on reload with edits', R.beforeunload >= 1, R.beforeunload);
   const off = JSON.parse(S.offline || '{}');
@@ -123,6 +126,9 @@ function build(dir, built) {
   check('phone: the photo gets the full width, panels stack below, nothing overflows sideways',
     !!ph && ph.stageW >= ph.inner[0] - 10 && ph.stageH >= 280 && ph.panelTop >= ph.stageBottom - 1 && ph.scrollW <= ph.inner[0], S.phoneLayout);
   check('phone: the menu bar is on top and the toolbar is one row', !!ph && ph.menu[0] === 0 && ph.menu[1] >= 20 && ph.toolbar[0] >= ph.menu[1] - 1 && ph.toolbar[1] <= 60, ph && JSON.stringify({ menu: ph.menu, toolbar: ph.toolbar, inner: ph.inner }));
+  const mx = S.mixSwitch ? JSON.parse(S.mixSwitch) : null;
+  check('color mode: moving a channel-mix slider on a color photo switches to Grayscale (it did nothing before)',
+    !!mx && mx.before === false && mx.after === true && /turns into gray/.test(mx.note), S.mixSwitch);
   check('update: the old cache is deleted', Array.isArray(S.caches) && S.caches.length === 1, S.caches);
   check('About shows the new build after the update', !!S.about2 && S.about2.includes(new Date(builtB).getFullYear()), S.about2);
   // privacy: nothing but the local server, ever

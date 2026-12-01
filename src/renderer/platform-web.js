@@ -158,11 +158,22 @@
     setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
   async function writeHandle(h, bytes) { const w = await h.createWritable(); await w.write(bytes); await w.close(); }
-  async function writeFile(p, bytes) {
+  // Returns the path actually written. opts.unique (batch into a folder): never replace ANY existing file; a taken
+  // name gets " (2)", " (3)"… — so two inputs with the same name, or a file already in the folder, are never lost.
+  async function writeFile(p, bytes, opts = {}) {
     const e = files.get(p);
-    if (e && e.handle) { await writeHandle(e.handle, bytes); e.file = null; return true; }
+    if (e && e.handle) { await writeHandle(e.handle, bytes); e.file = null; return p; }
     const cut = p.search(/[\\/][^\\/]*$/), dir = cut > 0 ? dirs.get(p.slice(0, cut)) : null;
-    if (dir) { // batch output into a picked folder: never write over a file that was opened as a source
+    if (dir && opts.unique) {
+      const want = p.slice(cut + 1), dot = want.lastIndexOf('.'), stem = dot > 0 ? want.slice(0, dot) : want, ext = dot > 0 ? want.slice(dot) : '';
+      for (let i = 1; ; i++) {
+        const name = i === 1 ? want : `${stem} (${i})${ext}`;
+        try { await dir.getFileHandle(name); continue; } catch { /* free */ }
+        await writeHandle(await dir.getFileHandle(name, { create: true }), bytes);
+        return `${p.slice(0, cut)}\\${name}`;
+      }
+    }
+    if (dir) { // output into a picked folder: never write over a file that was opened as a source
       const name = p.slice(cut + 1);
       let existing = null;
       try { existing = await dir.getFileHandle(name); } catch { /* new file */ }
@@ -170,10 +181,10 @@
         for (const src of files.values()) if (!src.download && await sameEntry(src, { handle: existing, name })) throw new Error('would overwrite a source file');
       }
       await writeHandle(await dir.getFileHandle(name, { create: true }), bytes);
-      return true;
+      return p;
     }
     download(e ? e.name : baseName(p), bytes);
-    return true;
+    return p;
   }
   async function pickFolder() {
     if (!fsa.dir) return null;

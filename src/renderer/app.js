@@ -112,6 +112,9 @@
       if (isExport) { st.exp[k] = +input.value; return; } // export options don't affect the preview
       st.settings[g][k] = +input.value;
       if (g === 'levels' && k !== 'autoClip') st.settings.levels.auto = false;
+      // The channel mix only means something in Grayscale (it sets how colors turn into gray): moving it switches there,
+      // like the filter buttons do, instead of silently doing nothing in RGB.
+      if (g === 'mode' && !st.settings.mode.grayscale) { st.settings.mode.grayscale = true; syncUI(); }
       schedule();
     });
     input.addEventListener('change', () => (isExport ? saveExp() : commit()));
@@ -124,6 +127,9 @@
   function syncUI() {
     syncers.forEach((f) => f());
     $$('[data-mode]').forEach((b) => b.classList.toggle('on', (b.dataset.mode === 'gray') === st.settings.mode.grayscale));
+    $('#mixNote').textContent = st.settings.mode.grayscale
+      ? 'Channel mix sets how each color turns into gray. A total near 100 keeps brightness.'
+      : 'These set how colors turn into gray, so they apply in Grayscale. Moving a slider or choosing a filter switches to Grayscale.';
     $('#fmtSel').value = st.exp.format;
     const layered = st.doc && layers().length > 1, keeps = st.exp.format === 'psd' || st.exp.format === 'isproj';
     $('#fmtNote').textContent = FORMATS[st.exp.format].note +
@@ -296,7 +302,8 @@
       $('#sFile').textContent = f.path; showSource();
       api.addRecent(f.path).then((r) => { st.store.recent = r; });
       syncUI(); schedule();
-      if (notes.length) toast(`Opened with notes: ${notes.slice(0, 3).join('; ')}${notes.length > 3 ? '…' : ''}`);
+      // Stays on screen until dismissed: "this PSD will look different" must not vanish after 6 seconds.
+      if (notes.length) toast(`Opened with notes: ${notes.slice(0, 3).join('; ')}${notes.length > 3 ? '…' : ''}`, null, null, { sticky: true });
     } catch (e) {
       toast(`Couldn't open that file (${e.message || e}). Supported: JPG, PNG, TIFF, PSD, WebP, GIF, BMP, AVIF, ${P.name} projects.`);
     } finally { busy(false); }
@@ -642,7 +649,10 @@
   // Saving a flattened copy of a layered image keeps the "unsaved" mark, so the layers aren't lost by accident.
   function markSaved(p, fmt) {
     st.savePath = p;
-    if (layers().length === 1 || fmt === 'psd' || fmt === 'isproj') st.savedJSON = JSON.stringify(st.doc.state);
+    // A download (Firefox, Safari, phones) can be cancelled or blocked by the browser without the page knowing, so it
+    // never counts as saved: the close-tab warning stays on. Only a real file written through the picker does.
+    const downloaded = p.startsWith('Downloads/');
+    if (!downloaded && (layers().length === 1 || fmt === 'psd' || fmt === 'isproj')) st.savedJSON = JSON.stringify(st.doc.state);
     syncUI();
   }
   async function save(asNew) {
@@ -665,7 +675,9 @@
       await api.writeFile(p, r.bytes);
       markSaved(p, fmt);
       const kept = r.layers > 1 ? `, ${r.layers} layers` : layers().length > 1 ? ', flattened' : '';
-      toast(`${p.startsWith('Downloads/') ? 'Downloaded' : 'Saved'} ${baseName(p)} (${r.w} × ${r.h}, ${FORMATS[fmt].label}${kept})`);
+      toast(p.startsWith('Downloads/')
+        ? `Downloaded ${baseName(p)} (${r.w} × ${r.h}, ${FORMATS[fmt].label}${kept}). Check your Downloads folder: this browser can't tell ${P.name} whether the download finished, so it will still warn before you close the tab.`
+        : `Saved ${baseName(p)} (${r.w} × ${r.h}, ${FORMATS[fmt].label}${kept})`);
     } catch (e) { toast('Save failed: ' + (e.message || e)); }
     finally { busy(false); }
   }
@@ -1236,10 +1248,10 @@
         <div class="field"><span>Output folder</span><div class="pick"><button id="bOut"${api.canPickFolder ? '' : ' hidden'}>Choose…</button><span id="bOutL">Download as one .zip file</span></div></div>
         <div class="field"><span>Name suffix</span><input type="text" id="bSuffix" value=" - edited"></div>
         <div class="field"><span>Format</span><select id="bFmt">${Object.entries(FORMATS).filter(([k, f]) => k !== 'pdf' && !f.project).map(([k, f]) => `<option value="${k}">${f.label}</option>`).join('')}</select></div>
-        <p class="note">Auto levels are recalculated for each image. "Current settings" uses the selected layer's adjustments plus the current crop and size.${api.canPickFolder ? ' Without a folder, the results download as one .zip file.' : ' The results download as one .zip file.'} Images are processed in this browser and never uploaded.</p>
+        <p class="note">Auto levels are recalculated for each image. "Current settings" uses the selected layer's adjustments plus the current crop and size.${api.canPickFolder ? ' Without a folder, the results download as one .zip file.' : ' The results download as one .zip file.'} Images are processed in this browser; ${esc(P.name)} never uploads them.</p>
         <progress id="bProg" value="0" max="1" hidden></progress>
         <div id="batchLog"></div>`,
-      buttons: [{ label: 'Close', value: false }, { label: 'Run batch', id: 'bRun', primary: true, keepOpen: true }],
+      buttons: [{ label: 'Close', value: false, id: 'bClose' }, { label: 'Run batch', id: 'bRun', primary: true, keepOpen: true }],
       onOpen: () => {
         $('#bFmt').value = FORMATS[st.exp.format].project || st.exp.format === 'pdf' ? 'jpeg' : st.exp.format;
         $('#bFiles').onclick = async () => {
@@ -1254,38 +1266,47 @@
           if ($('#bLook').value !== 'Current settings') { look.crop = clone(NO_CROP); look.resize = { scale: 100 }; }
           const fmt = $('#bFmt').value, suffix = $('#bSuffix').value;
           const prog = $('#bProg'); prog.hidden = false; prog.max = files.length; prog.value = 0;
-          $('#bRun').disabled = true;
+          // While it runs, Close and Esc can't abandon it: closing used to leave it running unseen, and it could
+          // then fail with no message (or never build the zip).
+          batchRunning = true; $('#bRun').disabled = true; $('#bClose').disabled = true;
           let ok = 0;
-          for (const f of files) {
-            const name = baseName(f), outName = `${stem(name)}${suffix}.${FORMATS[fmt].ext}`, outPath = zipped ? outName : `${outDir}\\${outName}`;
-            try {
-              if (!zipped && outPath.toLowerCase() === f.toLowerCase()) throw new Error('would overwrite the source');
-              const img = await decode((await readChecked(f)).bytes);
-              await new Promise((r) => setTimeout(r, 0));
-              let out = E.process(img, look);
-              if (!FORMATS[fmt].alpha) out = L.flatten(out);
-              const bytes = await encodeAs(out, fmt, encOpts(look));
-              if (zipped) entries.push({ name: outName, data: bytes }); else await api.writeFile(outPath, bytes);
-              log(`✓ ${name} → ${baseName(outPath)}`); ok++;
-            } catch (e) { log(`✗ ${name}: ${e.message || e}`); }
-            prog.value++;
+          try {
+            for (const f of files) {
+              const name = baseName(f), outName = `${stem(name)}${suffix}.${FORMATS[fmt].ext}`, outPath = zipped ? outName : `${outDir}\\${outName}`;
+              try {
+                if (!zipped && outPath.toLowerCase() === f.toLowerCase()) throw new Error('would overwrite the source');
+                const img = await decode((await readChecked(f)).bytes);
+                await new Promise((r) => setTimeout(r, 0));
+                let out = E.process(img, look);
+                if (!FORMATS[fmt].alpha) out = L.flatten(out);
+                const bytes = await encodeAs(out, fmt, encOpts(look));
+                // Into a folder: never replace an existing file (same-name inputs, or a file already there): "name (2)".
+                const written = zipped ? (entries.push({ name: outName, data: bytes }), outPath) : await api.writeFile(outPath, bytes, { unique: true });
+                log(`✓ ${name} → ${baseName(written)}`); ok++;
+              } catch (e) { log(`✗ ${name}: ${e.message || e}`); }
+              prog.value++;
+            }
+            if (zipped && entries.length) {
+              const zipName = `${P.name} batch ${new Date().toISOString().slice(0, 10)}.zip`;
+              await api.writeFile(zipName, Z.zip(entries));
+              log(`Done: ${ok} of ${files.length} saved into ${zipName} (downloaded)`);
+            } else log(`Done: ${ok} of ${files.length} saved to ${outDir || '—'}`);
+            if (ok) toast(`Batch: ${ok} image${ok > 1 ? 's' : ''} saved`);
+          } catch (e) {
+            log(`Batch stopped: ${e.message || e}`); toast(`Batch stopped: ${e.message || e}`);
+          } finally {
+            batchRunning = false; $('#bRun').disabled = false; $('#bClose').disabled = false;
           }
-          if (zipped && entries.length) {
-            const zipName = `${P.name} batch ${new Date().toISOString().slice(0, 10)}.zip`;
-            await api.writeFile(zipName, Z.zip(entries));
-            log(`Done: ${ok} of ${files.length} saved into ${zipName} (downloaded)`);
-          } else log(`Done: ${ok} of ${files.length} saved to ${outDir || '—'}`);
-          $('#bRun').disabled = false;
-          if (ok) toast(`Batch: ${ok} image${ok > 1 ? 's' : ''} saved`);
         };
       },
     });
-    function log(m) { const l = $('#batchLog'); l.insertAdjacentHTML('beforeend', `<div>${esc(m)}</div>`); l.scrollTop = l.scrollHeight; }
+    function log(m) { const l = $('#batchLog'); if (!l) return; l.insertAdjacentHTML('beforeend', `<div>${esc(m)}</div>`); l.scrollTop = l.scrollHeight; }
     await run;
   }
 
   // ======================= modal / toast / busy =======================
   let modalResolve = null;
+  let batchRunning = false; // a batch keeps its dialog open until it finishes (Close and Esc wait)
   function modal({ title, body = '', input, buttons, onOpen, wide }) {
     return new Promise((resolve) => {
       document.querySelector('.dialog').classList.toggle('wide', !!wide);
@@ -1440,7 +1461,7 @@
   // keyboard (non-menu keys)
   const ARROWS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
   window.addEventListener('keydown', (e) => {
-    if (!$('#modal').hidden) { if (e.key === 'Escape' && modalResolve) modalResolve(null); return; }
+    if (!$('#modal').hidden) { if (e.key === 'Escape' && modalResolve && !batchRunning) modalResolve(null); return; }
     if (isTyping()) return;
     const plain = !e.ctrlKey && !e.altKey && !e.metaKey;
     if (e.key === '\\' && !e.repeat) before(true);

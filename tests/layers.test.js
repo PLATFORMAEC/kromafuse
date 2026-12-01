@@ -237,3 +237,22 @@ test('layer-count limit: a project or PSD with more than 300 layers is refused b
   assert.throws(() => F.decodePsdLayers(psd, A), /301 layers/);
   assert.deepEqual(F.LIMITS, E.LIMITS);
 });
+
+test('a PSD with masks, clipping or group opacity opens with a plain warning (it may look different)', () => {
+  const px = (w, h, v) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4).fill(v) });
+  const bytes = A.writePsdUint8Array({ width: 4, height: 4, imageData: px(4, 4, 255), children: [
+    { name: 'base', left: 0, top: 0, imageData: px(4, 4, 200) },
+    { name: 'grp', opacity: 0.5, children: [
+      { name: 'masked', left: 0, top: 0, imageData: px(4, 4, 100), mask: { left: 0, top: 0, right: 4, bottom: 4, imageData: px(4, 4, 0) } },
+      { name: 'clip', left: 0, top: 0, clipping: true, imageData: px(4, 4, 50) },
+    ] },
+  ] }, { generateThumbnail: false });
+  const p = F.decodePsdLayers(bytes, A);
+  assert.match(p.notes[0], /group opacity|layer masks|clipping masks/);
+  for (const f of ['layer masks', 'clipping masks', 'group opacity']) assert.ok(p.notes[0].includes(f), `${f} in: ${p.notes[0]}`);
+  assert.match(p.notes[0], /may look different .* saving over the original would remove them/);
+  // A plain layered PSD gets no warning.
+  const plain = F.decodePsdLayers(A.writePsdUint8Array({ width: 4, height: 4, imageData: px(4, 4, 255),
+    children: [{ name: 'a', left: 0, top: 0, imageData: px(4, 4, 9) }, { name: 'b', left: 0, top: 0, imageData: px(4, 4, 99) }] }, { generateThumbnail: false }), A);
+  assert.deepEqual(plain.notes, []);
+});

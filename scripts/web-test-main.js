@@ -314,6 +314,26 @@ app.whenReady().then(async () => {
     await click(byText('#mButtons button', 'Cancel'), 'Cancel');
     R.steps.sourceUntouched = (await opfsSize('photo.jpg')) === srcSize;
 
+    // Batch into a folder never replaces an existing file: a file already named like the output stays intact,
+    // and the result is saved as "… (2).jpg".
+    await js(`(async () => { const d = await (await navigator.storage.getDirectory()).getDirectoryHandle('batch-out', { create: true });
+      const w = await (await d.getFileHandle('photo - edited.jpg', { create: true })).createWritable(); await w.write('KEEP!'); await w.close(); })()`);
+    await key('B', ['control']);
+    await until(`document.querySelector('#bRun')`, 'the batch dialog (folder)');
+    await js(`window.__picks.open.push(['photo.jpg'])`);
+    await click(`document.querySelector('#bFiles')`, 'batch Choose… (folder)');
+    await until(`document.querySelector('#bFilesL').textContent === '1 file'`, 'batch file (folder)');
+    await click(`document.querySelector('#bOut')`, 'batch output folder');
+    await until(`!/zip/.test(document.querySelector('#bOutL').textContent)`, 'the output folder');
+    await js(`(() => { const s = document.querySelector('#bFmt'); s.value = 'jpeg'; s.dispatchEvent(new Event('change')); })()`);
+    await click(`document.querySelector('#bRun')`, 'Run batch (folder)');
+    await until(`/Done:/.test(document.querySelector('#batchLog').textContent)`, 'the folder batch to finish', 30000);
+    R.steps.batchFolder = await js(`(async () => { const d = await (await navigator.storage.getDirectory()).getDirectoryHandle('batch-out');
+      const names = []; for await (const [n] of d.entries()) names.push(n);
+      const kept = await (await d.getFileHandle('photo - edited.jpg')).getFile();
+      return JSON.stringify({ names: names.sort(), keptSize: kept.size, log: document.querySelector('#batchLog').innerText, closeEnabled: !document.querySelector('#bClose').disabled }); })()`);
+    await click(byText('#mButtons button', 'Close'), 'Close batch (folder)');
+
     // ================= phase 3: offline =================
     srv.server.closeAllConnections(); await new Promise((r) => srv.server.close(r));
     R.steps.serverStopped = true;
@@ -377,6 +397,10 @@ app.whenReady().then(async () => {
       return { stageW: Math.round(s.width), stageH: Math.round(s.height), panelTop: Math.round(p.top), stageBottom: Math.round(s.bottom), scrollW: document.documentElement.scrollWidth,
         menu: [Math.round(m.top), Math.round(m.height), document.querySelector('#menubar').hidden], toolbar: [Math.round(t.top), Math.round(t.height)], inner: [innerWidth, innerHeight] }; })())`);
     await shot('w18-phone-photo.png');
+    // The channel-mix sliders only mean something in Grayscale: moving one on a color photo must switch to Grayscale.
+    R.steps.mixSwitch = await js(`(() => { const before = document.querySelector('[data-mode="gray"]').classList.contains('on');
+      const s = document.querySelector('#s_mode_mixR'); s.value = 70; s.dispatchEvent(new Event('input', { bubbles: true }));
+      return JSON.stringify({ before, after: document.querySelector('[data-mode="gray"]').classList.contains('on'), note: document.querySelector('#mixNote').textContent }); })()`);
     await reload(); // the notice is shown once only
     R.steps.phoneNoticeAgain = await js(`!document.querySelector('#modal').hidden`);
     win.setContentSize(desk[0], desk[1]);

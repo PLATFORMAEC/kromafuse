@@ -118,9 +118,12 @@ test('build:web → self-contained static site', () => {
   for (const p of ['guide.html', 'privacy.html', 'terms.html', 'accessibility.html', 'trademarks.html']) {
     assert.doesNotMatch(f(p), /pending attorney review|class="draft"|to be set at launch|coming soon/i, `${p} still shows draft text`);
     assert.doesNotMatch(f(p).replace(/<[^>]+>/g, ''), /\[[a-z][^\]]{2,}\]/i, `${p} has an unfilled [placeholder]`);
-    assert.doesNotMatch(f(p), /{{name}}/, p);
+    assert.doesNotMatch(f(p), /{{name}}|{{NAME}}/, p);
     for (const l of ['privacy.html', 'terms.html', 'accessibility.html', 'licenses.html']) assert.ok(f(p).includes(`href="${l}"`), `${p} → ${l}`);
   }
   assert.ok(html.includes('href="accessibility.html"'), 'welcome screen links the accessibility statement');
+  // Terms assent sits under the Open button and is tied to the action; the all-caps disclaimer stays all caps.
+  assert.match(html, /Open an image…<\/button>[\s\S]{0,200}By opening an image, you agree to the <a href="terms.html"/);
+  assert.ok(f('terms.html').includes(`THE ${P.name.toUpperCase()} CONTRIBUTORS`));
   assert.equal(f('CNAME').trim(), 'photos.example.com');
 });

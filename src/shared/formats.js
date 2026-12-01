@@ -258,7 +258,25 @@
     const ifd = ifds.filter((i) => i.t256).sort((x, y) => y.t256[0] * y.t257[0] - x.t256[0] * x.t257[0])[0];
     if (!ifd) throw new Error('no image found in TIFF');
     checkSize(ifd.t256[0], ifd.t257[0]); // before decodeImage allocates the pixels
-    UTIF.decodeImage(buf, ifd);
+    // UTIF sizes its buffer from BitsPerSample × its count, so a tiny file declaring 8 samples of 32 bits each
+    // allocated gigabytes. Allow only sane layouts (≤ 5 samples, ≤ 32 bits each) and bound the decoded size.
+    const bps = ifd.t258 || [ifd.t277 ? 8 : 1], spp = ifd.t277 ? ifd.t277[0] : bps.length;
+    if (bps.length > 5 || spp > 5 || bps.some((b) => !(b >= 1 && b <= 32))) throw new Error('this TIFF has an unsupported sample layout');
+    const bipp = Math.min(32, bps[0]) * bps.length, raw = ifd.t257[0] * Math.ceil((ifd.t256[0] * bipp) / 8);
+    if (raw > LIMITS.pixels * 8) throw new Error('this TIFF is too large to decode in a browser');
+    // Deflate strips could inflate without limit (a 2 MB file → 2 GB). Cap every strip at the image's raw size.
+    const P = UTIF.decode && UTIF.decode._decompress, pakoLib = (typeof self !== 'undefined' && self.pako) || (typeof require === 'function' ? require('pako') : null);
+    if (P && pakoLib && ((ifd.t259 && ifd.t259[0]) === 8 || (ifd.t259 && ifd.t259[0]) === 32946)) {
+      UTIF.decode._decompress = function (img, ifds, data, off, len, cmpr, tgt, toff, fo) {
+        if (cmpr !== 8 && cmpr !== 32946) return P.apply(this, arguments);
+        const inf = new pakoLib.Inflate(), cap = tgt.length - toff;
+        let n = 0;
+        inf.onData = (chunk) => { n += chunk.length; if (n > cap) throw new Error('this TIFF has compressed data larger than its image'); tgt.set(chunk, toff + n - chunk.length); };
+        inf.push(new Uint8Array(data.buffer, off, len), true);
+        if (inf.err) throw new Error('this TIFF has damaged compressed data');
+      };
+    }
+    try { UTIF.decodeImage(buf, ifd); } finally { if (P) UTIF.decode._decompress = P; }
     const rgba = UTIF.toRGBA8(ifd);
     return { width: ifd.width, height: ifd.height, data: new Uint8ClampedArray(rgba.buffer, rgba.byteOffset, rgba.length) };
   }
@@ -297,12 +315,21 @@
       }
     })(meta.children);
     if (count > LIMITS.layers) throw new Error(`the PSD has ${count} layers; ${product.name} opens up to ${LIMITS.layers}. Merge some layers in another app first.`);
-    if (area > 4 * LIMITS.pixels) throw new Error(`the PSD's layers hold ${Math.round(area / 1e6)} MP in total, more than a browser can keep in memory. Merge or crop layers in another app first.`);
+    // 240 MP of layers ≈ 1 GB of RGBA, plus the app's previews.
+    if (area > 2 * LIMITS.pixels) throw new Error(`the PSD's layers hold ${Math.round(area / 1e6)} MP in total, more than a browser can keep in memory. Merge or crop layers in another app first.`);
     const psd = agPsd.readPsd(toArrayBuffer(bytes), { useImageData: true, skipThumbnail: true });
-    const layers = [], notes = [];
+    const layers = [], notes = [], unsupported = new Set();
     const walk = (list, hidden) => {
       for (const l of list || []) {
-        if (l.children) { walk(l.children, hidden || l.hidden); continue; }
+        if (l.children) {
+          // Groups are flattened into plain layers: their own opacity and blend mode can't be kept.
+          if (l.opacity !== undefined && l.opacity < 1) { unsupported.add('group opacity'); notes.push(`group "${l.name}": ${Math.round(l.opacity * 100)}% opacity not applied`); }
+          if (l.blendMode && l.blendMode !== 'pass through' && l.blendMode !== 'normal') { unsupported.add('group blend modes'); notes.push(`group "${l.name}": blend "${l.blendMode}" not applied`); }
+          walk(l.children, hidden || l.hidden); continue;
+        }
+        if (l.mask && (l.mask.imageData || l.mask.canvas || l.mask.defaultColor !== undefined)) { unsupported.add('layer masks'); notes.push(`"${l.name}": layer mask not applied`); }
+        if (l.clipping) { unsupported.add('clipping masks'); notes.push(`"${l.name}": clipping mask not applied`); }
+        if (l.effects && Object.keys(l.effects).some((k) => k !== 'scale' && l.effects[k] && (l.effects[k].enabled !== false))) { unsupported.add('layer effects'); notes.push(`"${l.name}": layer effects not shown`); }
         const d = l.imageData;
         if (!d || !d.width || !d.height) { notes.push(`skipped "${l.name}" (no pixels)`); continue; }
         const blend = PSD_BLENDS.includes(l.blendMode) ? l.blendMode : 'normal';
@@ -314,6 +341,8 @@
     walk(psd.children, false);
     const composite = psd.imageData ? { width: psd.width, height: psd.height, data: to8bit(psd.imageData.data) } : null;
     if (!layers.length && !composite) throw new Error('this PSD has neither layers nor a flattened composite');
+    // Lead with a plain summary: the file may look different, and saving over it would drop these features.
+    if (unsupported.size) notes.unshift(`it uses ${[...unsupported].join(', ')}, which ${product.name} can't show yet, so it may look different from Photoshop; saving over the original would remove them`);
     return { width: psd.width, height: psd.height, composite, layers, notes };
   }
 
