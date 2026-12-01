@@ -14,7 +14,7 @@
       tone: { contrast: 8 }, clarity: { amount: 15, radius: 40 }, sharpen: { amount: 40, radius: 0.8, threshold: 2 } },
     'B&W Dramatic': { mode: { grayscale: true, mixR: 65, mixG: 35, mixB: 0 }, levels: { auto: true, autoClip: 0.2, gamma: 1.0 },
       tone: { contrast: 40 }, clarity: { amount: 45, radius: 30 }, sharpen: { amount: 70, radius: 1, threshold: 2 } },
-    'Color Punch': { levels: { auto: true, autoClip: 0.1 }, tone: { contrast: 20, brightness: 5 },
+    'Color Punch': { levels: { auto: true, autoClip: 0.1 }, tone: { contrast: 20, brightness: 5 }, color: { vibrance: 25 },
       clarity: { amount: 20, radius: 40 }, sharpen: { amount: 70, radius: 1, threshold: 3 } },
   };
 });

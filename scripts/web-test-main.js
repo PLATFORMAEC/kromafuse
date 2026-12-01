@@ -400,7 +400,9 @@ app.whenReady().then(async () => {
     // The channel-mix sliders only mean something in Grayscale: moving one on a color photo must switch to Grayscale.
     R.steps.mixSwitch = await js(`(() => { const before = document.querySelector('[data-mode="gray"]').classList.contains('on');
       const s = document.querySelector('#s_mode_mixR'); s.value = 70; s.dispatchEvent(new Event('input', { bubbles: true }));
-      return JSON.stringify({ before, after: document.querySelector('[data-mode="gray"]').classList.contains('on'), note: document.querySelector('#mixNote').textContent }); })()`);
+      const after = document.querySelector('[data-mode="gray"]').classList.contains('on'), note = document.querySelector('#mixNote').textContent;
+      const v = document.querySelector('#s_color_vibrance'); v.value = 40; v.dispatchEvent(new Event('input', { bubbles: true }));
+      return JSON.stringify({ before, after, note, backToRgb: document.querySelector('[data-mode="rgb"]').classList.contains('on') }); })()`);
     await reload(); // the notice is shown once only
     R.steps.phoneNoticeAgain = await js(`!document.querySelector('#modal').hidden`);
     win.setContentSize(desk[0], desk[1]);

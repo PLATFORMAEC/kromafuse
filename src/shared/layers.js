@@ -25,7 +25,7 @@
   'use strict';
 
   const BLENDS = { normal: 'Normal', multiply: 'Multiply', screen: 'Screen', overlay: 'Overlay', darken: 'Darken', lighten: 'Lighten' };
-  const ADJUST = ['mode', 'levels', 'tone', 'clarity', 'sharpen'];
+  const ADJUST = ['mode', 'levels', 'tone', 'color', 'clarity', 'sharpen'];
   const NO_CROP = { left: 0, top: 0, right: 0, bottom: 0 };
   const PROJECT = 'kromafuse-project'; // Image Studio wrote "image-studio-project"; readProject accepts both
   const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);

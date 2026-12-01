@@ -6,6 +6,9 @@ All notable changes to Kromafuse (formerly Image Studio). The format follows [Ke
 - **PATCH**: fixes
 
 ## [Unreleased]
+### Added
+- **Color panel: Vibrance and Saturation** (per layer, in recipes, looks and projects). Vibrance enriches muted colors and spares strong ones; Saturation changes all colors equally (−100 = gray). The Color Punch look now adds a little vibrance. Moving a Color slider in Grayscale switches back to RGB Color. At 0 nothing changes, so existing edits are pixel-identical.
+
 ### Fixed
 - **Batch into a folder never replaces a file:** a name that is already taken (by a file in the folder, or by an earlier result with the same name) is saved as "… (2)". The log shows the name used.
 - **A running batch can't be abandoned:** Close and Esc wait until it finishes, and a failure always shows a message.

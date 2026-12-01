@@ -129,6 +129,7 @@ function build(dir, built) {
   const mx = S.mixSwitch ? JSON.parse(S.mixSwitch) : null;
   check('color mode: moving a channel-mix slider on a color photo switches to Grayscale (it did nothing before)',
     !!mx && mx.before === false && mx.after === true && /turns into gray/.test(mx.note), S.mixSwitch);
+  check('color panel: moving Vibrance in Grayscale switches back to RGB Color', !!mx && mx.backToRgb === true, S.mixSwitch);
   check('update: the old cache is deleted', Array.isArray(S.caches) && S.caches.length === 1, S.caches);
   check('About shows the new build after the update', !!S.about2 && S.about2.includes(new Date(builtB).getFullYear()), S.about2);
   // privacy: nothing but the local server, ever

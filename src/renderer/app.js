@@ -115,6 +115,8 @@
       // The channel mix only means something in Grayscale (it sets how colors turn into gray): moving it switches there,
       // like the filter buttons do, instead of silently doing nothing in RGB.
       if (g === 'mode' && !st.settings.mode.grayscale) { st.settings.mode.grayscale = true; syncUI(); }
+      // And the reverse: saturation/vibrance mean nothing in Grayscale, so moving them switches back to RGB Color.
+      if (g === 'color' && st.settings.mode.grayscale) { st.settings.mode.grayscale = false; syncUI(); }
       schedule();
     });
     input.addEventListener('change', () => (isExport ? saveExp() : commit()));
@@ -130,6 +132,9 @@
     $('#mixNote').textContent = st.settings.mode.grayscale
       ? 'Channel mix sets how each color turns into gray. A total near 100 keeps brightness.'
       : 'These set how colors turn into gray, so they apply in Grayscale. Moving a slider or choosing a filter switches to Grayscale.';
+    $('#colorNote').textContent = st.settings.mode.grayscale
+      ? 'Saturation and vibrance apply in RGB Color. Moving a slider switches back to RGB Color.'
+      : 'Vibrance boosts muted colors most and spares strong ones. Saturation changes every color equally.';
     $('#fmtSel').value = st.exp.format;
     const layered = st.doc && layers().length > 1, keeps = st.exp.format === 'psd' || st.exp.format === 'isproj';
     $('#fmtNote').textContent = FORMATS[st.exp.format].note +

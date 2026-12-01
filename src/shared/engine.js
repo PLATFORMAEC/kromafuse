@@ -4,7 +4,7 @@
  * An image is { width, height, data: Uint8ClampedArray (RGBA) }.
  *
  * Pipeline order (same as a sensible Photoshop workflow):
- *   crop -> resize -> mode (RGB / grayscale channel mix) -> levels ->
+ *   crop -> resize -> mode (RGB / grayscale channel mix) -> levels -> (tone, then saturation/vibrance) ->
  *   brightness/contrast -> clarity (local contrast) -> sharpen (unsharp mask)
  */
 (function (root, factory) {
@@ -22,6 +22,7 @@
       mode: { grayscale: false, mixR: 30, mixG: 59, mixB: 11 },   // channel-mixer weights in %
       levels: { inBlack: 0, inWhite: 255, gamma: 1, outBlack: 0, outWhite: 255, auto: false, autoClip: 0.1 },
       tone: { brightness: 0, contrast: 0 },                       // -100..100 each
+      color: { saturation: 0, vibrance: 0 },                      // -100..100 each (no effect in grayscale)
       clarity: { amount: 0, radius: 40 },                         // local midtone contrast
       sharpen: { amount: 0, radius: 1, threshold: 0 },            // unsharp mask: %, px, levels
     };
@@ -37,6 +38,7 @@
     mode: { mixR: [-50, 150], mixG: [-50, 150], mixB: [-50, 150] },
     levels: { inBlack: [0, 254], inWhite: [1, 255], gamma: [0.2, 3], outBlack: [0, 255], outWhite: [0, 255], autoClip: [0, 2] },
     tone: { brightness: [-100, 100], contrast: [-100, 100] },
+    color: { saturation: [-100, 100], vibrance: [-100, 100] },
     clarity: { amount: [0, 100], radius: [5, 120] },
     sharpen: { amount: [0, 300], radius: [0.3, 10], threshold: [0, 50] },
   };
@@ -304,12 +306,32 @@
     if (s.mode.grayscale) grayscale(img, s.mode);
     return img;
   }
+  // ---------- color: saturation and vibrance ----------
+  // Each pixel moves toward (or away from) its own luminance. Saturation scales every color equally (−100 = gray).
+  // Vibrance scales by how muted the pixel already is, so dull colors gain much and strong ones (skin, bright amber)
+  // little — the natural "more colorful". Both at 0 = untouched (exact identity, so old edits don't change).
+  function saturate(img, c) {
+    const sat = c.saturation / 100, vib = c.vibrance / 100;
+    if (!sat && !vib) return img;
+    const d = img.data;
+    for (let i = 0; i < d.length; i += 4) {
+      const r = d[i], g = d[i + 1], b = d[i + 2];
+      const l = 0.299 * r + 0.587 * g + 0.114 * b;
+      const mx = r > g ? (r > b ? r : b) : (g > b ? g : b), mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
+      const chroma = (mx - mn) / 255; // 0 = gray, 1 = fully saturated
+      const k = (1 + sat) * (1 + vib * (vib > 0 ? 1 - chroma : 1));
+      d[i] = l + (r - l) * k; d[i + 1] = l + (g - l) * k; d[i + 2] = l + (b - l) * k; // Uint8ClampedArray clamps
+    }
+    return img;
+  }
+
   function process(src, settings, opts) {
     const s = normalize(settings), rs = (opts && opts.radiusScale) || 1;
     const img = prepare(src, s);
     const lv = Object.assign({}, s.levels);
     if (lv.auto) Object.assign(lv, autoRange(img, lv.autoClip));
     applyLUT(img, toneLUT(lv, s.tone));
+    if (!s.mode.grayscale) saturate(img, s.color);
     unsharp(img, s.clarity.amount, s.clarity.radius * rs, 0, true);
     unsharp(img, s.sharpen.amount, s.sharpen.radius * rs, s.sharpen.threshold, false);
     return img;

@@ -160,3 +160,19 @@ test('every default is inside its range, and results over the size limit give a 
   assert.throws(() => E.checkOutput(20000, 20000), /400 MP/);
   assert.doesNotThrow(() => E.checkOutput(11648, 8736));
 });
+
+test('color: saturation −100 is gray, 0 is untouched, +100 intensifies; vibrance favors muted colors', () => {
+  const px = (r, g, b) => ({ width: 1, height: 1, data: new Uint8ClampedArray([r, g, b, 255]) });
+  const run = (img, color, mode) => Array.from(E.process(img, { color, mode }).data.slice(0, 3));
+  assert.deepEqual(run(px(200, 120, 40), {}), [200, 120, 40], 'defaults change nothing');
+  const g = run(px(200, 120, 40), { saturation: -100 });
+  assert.ok(g[0] === g[1] && g[1] === g[2], `gray: ${g}`);
+  const s = run(px(150, 120, 100), { saturation: 50 });
+  assert.ok(s[0] > 150 && s[2] < 100, `more saturated: ${s}`);
+  // Vibrance: the muted pixel moves (relatively) much more than the already-strong one.
+  const spread = (p) => Math.max(...p) - Math.min(...p);
+  const muted = run(px(140, 120, 110), { vibrance: 100 }), strong = run(px(250, 120, 10), { vibrance: 100 });
+  assert.ok(spread(muted) / 30 > spread(strong) / 240 + 0.4, `muted ${muted} vs strong ${strong}`);
+  assert.deepEqual(run(px(200, 120, 40), { saturation: 80 }, { grayscale: true }), run(px(200, 120, 40), {}, { grayscale: true }), 'no effect in grayscale');
+  assert.equal(E.normalize({ color: { saturation: 900 } }).color.saturation, 100, 'clamped');
+});
