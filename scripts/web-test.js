@@ -127,9 +127,10 @@ function build(dir, built) {
     !!ph && ph.stageW >= ph.inner[0] - 10 && ph.stageH >= 280 && ph.panelTop >= ph.stageBottom - 1 && ph.scrollW <= ph.inner[0], S.phoneLayout);
   check('phone: the menu bar is on top and the toolbar is one row', !!ph && ph.menu[0] === 0 && ph.menu[1] >= 20 && ph.toolbar[0] >= ph.menu[1] - 1 && ph.toolbar[1] <= 60, ph && JSON.stringify({ menu: ph.menu, toolbar: ph.toolbar, inner: ph.inner }));
   const mx = S.mixSwitch ? JSON.parse(S.mixSwitch) : null;
-  check('color mode: moving a channel-mix slider on a color photo switches to Grayscale (it did nothing before)',
-    !!mx && mx.before === false && mx.after === true && /turns into gray/.test(mx.note), S.mixSwitch);
-  check('color panel: moving Vibrance in Grayscale switches back to RGB Color', !!mx && mx.backToRgb === true, S.mixSwitch);
+  check('color mode: in RGB Color the channel mix is hidden and Vibrance works without switching to Grayscale (no button jump)',
+    !!mx && mx.rgb.gray === false && mx.rgb.mixHidden && mx.rgb.vibOk && mx.rgb.stillRgb, S.mixSwitch);
+  check('color mode: in Grayscale the channel mix shows, Color is disabled, and moving the mix keeps Grayscale',
+    !!mx && mx.gray.mixShown && mx.gray.vibDisabled && mx.gray.stillGray, S.mixSwitch);
   check('update: the old cache is deleted', Array.isArray(S.caches) && S.caches.length === 1, S.caches);
   check('About shows the new build after the update', !!S.about2 && S.about2.includes(new Date(builtB).getFullYear()), S.about2);
   // privacy: nothing but the local server, ever

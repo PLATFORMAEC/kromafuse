@@ -112,11 +112,6 @@
       if (isExport) { st.exp[k] = +input.value; return; } // export options don't affect the preview
       st.settings[g][k] = +input.value;
       if (g === 'levels' && k !== 'autoClip') st.settings.levels.auto = false;
-      // The channel mix only means something in Grayscale (it sets how colors turn into gray): moving it switches there,
-      // like the filter buttons do, instead of silently doing nothing in RGB.
-      if (g === 'mode' && !st.settings.mode.grayscale) { st.settings.mode.grayscale = true; syncUI(); }
-      // And the reverse: saturation/vibrance mean nothing in Grayscale, so moving them switches back to RGB Color.
-      if (g === 'color' && st.settings.mode.grayscale) { st.settings.mode.grayscale = false; syncUI(); }
       schedule();
     });
     input.addEventListener('change', () => (isExport ? saveExp() : commit()));
@@ -129,11 +124,16 @@
   function syncUI() {
     syncers.forEach((f) => f());
     $$('[data-mode]').forEach((b) => b.classList.toggle('on', (b.dataset.mode === 'gray') === st.settings.mode.grayscale));
-    $('#mixNote').textContent = st.settings.mode.grayscale
+    // Show each control only where it does something; only the RGB Color / Grayscale buttons change the mode.
+    const gray = st.settings.mode.grayscale;
+    $('#filters').hidden = !gray;
+    for (const k of ['mixR', 'mixG', 'mixB']) $(`#s_mode_${k}`).closest('.row').hidden = !gray;
+    $('#mixNote').textContent = gray
       ? 'Channel mix sets how each color turns into gray. A total near 100 keeps brightness.'
-      : 'These set how colors turn into gray, so they apply in Grayscale. Moving a slider or choosing a filter switches to Grayscale.';
-    $('#colorNote').textContent = st.settings.mode.grayscale
-      ? 'Saturation and vibrance apply in RGB Color. Moving a slider switches back to RGB Color.'
+      : 'Switch to Grayscale to choose how colors turn into gray (filters and channel mix).';
+    for (const k of ['saturation', 'vibrance']) $(`#s_color_${k}`).disabled = gray;
+    $('#colorNote').textContent = gray
+      ? 'Vibrance and saturation apply in RGB Color.'
       : 'Vibrance boosts muted colors most and spares strong ones. Saturation changes every color equally.';
     $('#fmtSel').value = st.exp.format;
     const layered = st.doc && layers().length > 1, keeps = st.exp.format === 'psd' || st.exp.format === 'isproj';

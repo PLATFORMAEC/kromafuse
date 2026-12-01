@@ -397,12 +397,19 @@ app.whenReady().then(async () => {
       return { stageW: Math.round(s.width), stageH: Math.round(s.height), panelTop: Math.round(p.top), stageBottom: Math.round(s.bottom), scrollW: document.documentElement.scrollWidth,
         menu: [Math.round(m.top), Math.round(m.height), document.querySelector('#menubar').hidden], toolbar: [Math.round(t.top), Math.round(t.height)], inner: [innerWidth, innerHeight] }; })())`);
     await shot('w18-phone-photo.png');
-    // The channel-mix sliders only mean something in Grayscale: moving one on a color photo must switch to Grayscale.
-    R.steps.mixSwitch = await js(`(() => { const before = document.querySelector('[data-mode="gray"]').classList.contains('on');
-      const s = document.querySelector('#s_mode_mixR'); s.value = 70; s.dispatchEvent(new Event('input', { bubbles: true }));
-      const after = document.querySelector('[data-mode="gray"]').classList.contains('on'), note = document.querySelector('#mixNote').textContent;
-      const v = document.querySelector('#s_color_vibrance'); v.value = 40; v.dispatchEvent(new Event('input', { bubbles: true }));
-      return JSON.stringify({ before, after, note, backToRgb: document.querySelector('[data-mode="rgb"]').classList.contains('on') }); })()`);
+    // Controls appear only where they apply, and only the mode buttons change the mode: in RGB Color the channel mix
+    // and filters are hidden and Vibrance works without leaving color; in Grayscale the mix shows and Color is disabled.
+    R.steps.mixSwitch = await js(`(async () => {
+      const q = (s) => document.querySelector(s), on = (m) => q('[data-mode="' + m + '"]').classList.contains('on');
+      const rowHidden = () => q('#s_mode_mixR').closest('.row').hidden && q('#filters').hidden;
+      const rgb = { gray: on('gray'), mixHidden: rowHidden(), vibOk: !q('#s_color_vibrance').disabled };
+      const v = q('#s_color_vibrance'); v.value = 40; v.dispatchEvent(new Event('input', { bubbles: true }));
+      rgb.stillRgb = on('rgb');
+      q('[data-mode="gray"]').click(); await new Promise((r) => setTimeout(r, 50));
+      const s = q('#s_mode_mixR'); s.value = 70; s.dispatchEvent(new Event('input', { bubbles: true }));
+      const gray = { mixShown: !rowHidden(), vibDisabled: q('#s_color_vibrance').disabled, stillGray: on('gray') };
+      q('[data-mode="rgb"]').click();
+      return JSON.stringify({ rgb, gray }); })()`);
     await reload(); // the notice is shown once only
     R.steps.phoneNoticeAgain = await js(`!document.querySelector('#modal').hidden`);
     win.setContentSize(desk[0], desk[1]);
