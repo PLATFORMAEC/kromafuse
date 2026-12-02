@@ -22,6 +22,6 @@
     makerSite: 'platform-aec.com',         // shown as the visible link text on the welcome screen and in About
     feedback: 'feedback@kromafuse.com', // Namecheap forwarder: toolbar Feedback button, Help → Send Feedback, About, welcome
     // Precise on purpose: the app never uploads, but synced folders, extensions and printers are outside its control.
-    privacy: `${name} never uploads your photos: editing happens in your browser, on this device. No analytics, no cookies.`,
+    privacy: `${name} never uploads your photos: editing happens in your browser, on this device. No tracking, no cookies.`,
   };
 });

@@ -1,9 +1,9 @@
 <!-- Body of privacy.html. The build wraps it in the site page template; {{name}} becomes the product name.
      Markdown copy: PRIVACY.md in the company's legal records (keep both in step). This text is written for hosting on Netlify (Netlify, Inc.)
-     with Netlify Web Analytics, Real User Monitoring, snippet injection and log drains all OFF. It also assumes the Netlify
+     with Netlify Analytics ON (server-side visit totals only) and Real User Monitoring, snippet injection and log drains OFF. It also assumes the Netlify
      account holder is Platform AEC Inc. (so the company, not an individual, is the party to Netlify's DPA). If any of that
      changes, or the site moves to another host, rewrite the "hosting provider" and "International transfers" sections first. -->
-<p><b>The short version.</b> {{name}} never uploads your photos: it edits them in your browser, on your device. It has no accounts, no analytics, no advertising and no cookies, and we do not sell or share anyone's data. The only personal data involved is the standard technical record our hosting provider makes when your browser downloads the app's files, and, if you choose to email us, your message.</p>
+<p><b>The short version.</b> {{name}} never uploads your photos: it edits them in your browser, on your device. It has no accounts, no tracking scripts, no advertising and no cookies, and we do not sell or share anyone's data. The only personal data involved is the standard technical record our hosting provider makes when your browser downloads the app's files, and, if you choose to email us, your message.</p>
 
 <h2>Who we are</h2>
 <p>{{name}} is published by <b>Platform AEC Inc.</b>, a Delaware corporation ("we", "us"). We run this website and the web app, and we are responsible for the small amount of personal data described here. In data-protection law we are its "controller": the party that decides why and how it is used.</p>
@@ -27,7 +27,8 @@
 <p><b>Why:</b> to deliver the site to you, keep it working, and protect it from attacks and abuse.</p>
 <p><b>When:</b> when you first load the site, when you reload it, and when an open or installed copy checks for a new version (on start-up, when you return to the tab, and about every 30 minutes while it is open). Editing a photo creates no request at all, and the app keeps working offline once it has loaded.</p>
 <p><b>Netlify's role:</b> For these request records Netlify is our "processor": under its <a href="https://www.netlify.com/pdf/netlify-dpa.pdf" rel="noopener noreferrer">Data Processing Agreement</a>, which is part of the terms we accepted, it handles them on our behalf, following our instructions, to provide the service. The agreement also lets Netlify turn them into aggregated or de-identified statistics to run, secure and improve its service. Separately, Netlify keeps data about how its own service is operating, including security, fraud and abuse data used to protect its network. For that data Netlify is an independent "controller" under its own <a href="https://www.netlify.com/privacy/" rel="noopener noreferrer">Privacy Statement</a>, not acting for us.</p>
-<p><b>Optional Netlify features we keep off:</b> We have not turned on Netlify's optional Web Analytics, Real User Monitoring, snippet injection or log drains (copying logs to another service). The site's Content Security Policy would also block any script added to the pages that way.</p>
+<p><b>Visit counts (Netlify Analytics):</b> To know how many people use {{name}}, we use Netlify Analytics. It counts visits, page views and the most-visited pages from the same server records described above. It adds no script, cookie or identifier to the pages, and we see only totals, never individual visitors. Its legal basis is the same legitimate interest in running the website.</p>
+<p><b>Optional Netlify features we keep off:</b> Real User Monitoring, snippet injection and log drains (copying logs to another service). The site's Content Security Policy would also block any script added to the pages that way.</p>
 <p><b>How long:</b> We do not download, export or keep request logs ourselves, and we do not use them to identify anyone. Our Netlify dashboard lets us look up recent individual requests (its "Observability" view) for a limited window that depends on our Netlify plan, currently up to 30 days. Older requests drop out of that view automatically. Netlify does not publish one fixed deletion period for its own underlying logs. Its Data Processing Agreement says they are deleted in the ordinary course of its log-retention periods.</p>
 <p><b>Legal basis</b> (EU and UK GDPR): our <b>legitimate interests</b> in delivering a working, secure website (Article 6(1)(f)). You have the right to object; see "Your rights" below.</p>
 
@@ -56,7 +57,7 @@
 
 <h2>What we don't do</h2>
 <ul>
-  <li>No accounts or sign-in, no analytics, no advertising, no tracking pixels and no fingerprinting.</li>
+  <li>No accounts or sign-in, no analytics scripts, no advertising, no tracking pixels and no fingerprinting. Visit totals come only from our host's server records, as described above.</li>
   <li>No third-party scripts, fonts or content networks: every file comes from this website.</li>
   <li>We do not <b>sell</b> or <b>share</b> personal data, use it for targeted advertising, or build profiles.</li>
   <li>Because we don't track you, there is nothing for "Do Not Track" or Global Privacy Control signals to switch off.</li>
@@ -80,4 +81,4 @@
 <p>If we change this notice, we will post the new version here with a new effective date. If the change is significant, the app will also tell you.</p>
 <p><b>Our firm commitment:</b> if we ever add analytics, accounts, cloud storage or any online feature, such as the planned AI assistant ("Studio Team") that would send an image or your instructions to an AI provider, we will <b>update this notice before the feature goes live</b>. We will keep any such feature off until you choose to turn it on, and we will ask for your consent wherever the law requires it.</p>
 
-<p class="meta">Effective date: 30 November 2026 · Last updated: 1 December 2026 (added "If you email us" and "What Kromafuse can't control"; clarified the security policy and the log window)</p>
+<p class="meta">Effective date: 2 December 2026 · Last updated: 2 December 2026 (added visit counts from Netlify Analytics: server records only, no scripts or cookies)</p>
