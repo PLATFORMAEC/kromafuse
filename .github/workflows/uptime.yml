@@ -1,0 +1,83 @@
+# Uptime monitor for https://kromafuse.com — runs in the PUBLIC repo (free, unlimited Actions minutes there).
+# Every 15 minutes it checks the page, the app's key files and the HTTPS certificate. On a failure it opens one
+# "Site down" issue (GitHub emails the repo owner); when the site is healthy again it closes that issue with a note.
+# Ordinary public requests only: no secrets, nothing about visitors. GitHub may delay scheduled runs by a few minutes.
+name: Uptime
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.repository == 'PLATFORMAEC/kromafuse'   # the public repo only (free minutes); never in the private one
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check kromafuse.com
+        id: check
+        shell: bash
+        run: |
+          set -uo pipefail
+          SITE=https://kromafuse.com
+          fail=()
+          probe() { # url, expected text (optional)
+            local url="$1" want="${2:-}" code body
+            body=$(curl -sS -L --max-time 20 --retry 2 --retry-delay 5 -w '\n%{http_code}' "$url" 2>&1) || { fail+=("$url: no response"); return; }
+            code="${body##*$'\n'}"; body="${body%$'\n'*}"
+            [ "$code" = 200 ] || { fail+=("$url: HTTP $code"); return; }
+            [ -z "$want" ] || grep -q "$want" <<<"$body" || fail+=("$url: expected content missing")
+          }
+          probe "$SITE/" "<title>Kromafuse"
+          probe "$SITE/app.js" "commands"
+          probe "$SITE/shared/engine.js" "function process"
+          probe "$SITE/sw.js" "skipWaiting"
+          probe "$SITE/privacy" "Privacy"
+          end=$(echo | openssl s_client -servername kromafuse.com -connect kromafuse.com:443 2>/dev/null | openssl x509 -noout -enddate 2>/dev/null | cut -d= -f2)
+          if [ -z "$end" ]; then fail+=("HTTPS certificate: could not read it"); else
+            days=$(( ( $(date -d "$end" +%s) - $(date +%s) ) / 86400 ))
+            echo "certificate expires $end ($days days)"
+            [ "$days" -ge 14 ] || fail+=("HTTPS certificate expires in $days days ($end)")
+          fi
+          if [ ${#fail[@]} -eq 0 ]; then echo "status=up" >> "$GITHUB_OUTPUT"; echo "All checks passed"; exit 0; fi
+          printf '%s\n' "${fail[@]}"
+          { echo "status=down"; echo "details<<EOF"; printf -- '- %s\n' "${fail[@]}"; echo "EOF"; } >> "$GITHUB_OUTPUT"
+
+      - name: Open or update the "Site down" issue
+        if: steps.check.outputs.status == 'down'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DETAILS: ${{ steps.check.outputs.details }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh label create outage --color B60205 --description "kromafuse.com is down" -R "$GITHUB_REPOSITORY" 2>/dev/null || true
+          open=$(gh issue list -R "$GITHUB_REPOSITORY" --label outage --state open --json number --jq '.[0].number // empty')
+          now=$(date -u '+%Y-%m-%d %H:%M UTC')
+          if [ -z "$open" ]; then
+            gh issue create -R "$GITHUB_REPOSITORY" --label outage --title "Site down: kromafuse.com" \
+              --body "$(printf 'The uptime check failed at %s:\n\n%s\n\nRun: %s/%s/actions/runs/%s' "$now" "$DETAILS" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID")"
+          else
+            gh issue comment "$open" -R "$GITHUB_REPOSITORY" --body "$(printf 'Still failing at %s:\n\n%s' "$now" "$DETAILS")"
+          fi
+          exit 1   # a red run as well, so the failure also shows in Actions
+
+      - name: Close the "Site down" issue when healthy again
+        if: steps.check.outputs.status == 'up'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for n in $(gh issue list -R "$GITHUB_REPOSITORY" --label outage --state open --json number --jq '.[].number'); do
+            gh issue close "$n" -R "$GITHUB_REPOSITORY" --comment "Back up: all checks passed at $(date -u '+%Y-%m-%d %H:%M UTC')."
+          done
