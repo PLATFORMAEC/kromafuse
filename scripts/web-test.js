@@ -129,8 +129,8 @@ function build(dir, built) {
   const mx = S.mixSwitch ? JSON.parse(S.mixSwitch) : null;
   check('color mode: in RGB Color the Red/Green/Blue color balance shows (gray mix hidden), and moving it or Vibrance keeps RGB (no jump)',
     !!mx && mx.rgb.gray === false && mx.rgb.mixHidden && mx.rgb.balanceShown && mx.rgb.vibOk && mx.rgb.stillRgb, S.mixSwitch);
-  check('color mode: in Grayscale the tonal mix shows (color balance hidden), Color is disabled, and moving the mix keeps Grayscale',
-    !!mx && mx.gray.mixShown && mx.gray.balanceHidden && mx.gray.vibDisabled && mx.gray.stillGray, S.mixSwitch);
+  check('color mode: in Grayscale only tonal sliders show (Shadows/Midtones/Highlights, no Red/Green/Blue), Shadows drives Levels, mode stays',
+    !!mx && mx.gray.mixShown && mx.gray.balanceHidden && mx.gray.noRgbSliders && mx.gray.levelsFollow && mx.gray.vibDisabled && mx.gray.stillGray, S.mixSwitch);
   check('update: the old cache is deleted', Array.isArray(S.caches) && S.caches.length === 1, S.caches);
   check('About shows the new build after the update', !!S.about2 && S.about2.includes(new Date(builtB).getFullYear()), S.about2);
   // privacy: nothing but the local server, ever

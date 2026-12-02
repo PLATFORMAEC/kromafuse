@@ -401,15 +401,17 @@ app.whenReady().then(async () => {
     // and filters are hidden and Vibrance works without leaving color; in Grayscale the mix shows and Color is disabled.
     R.steps.mixSwitch = await js(`(async () => {
       const q = (s) => document.querySelector(s), on = (m) => q('[data-mode="' + m + '"]').classList.contains('on');
-      const rowHidden = () => q('#s_mode_mixR').closest('.row').hidden && q('#filters').hidden;
+      const rowHidden = () => q('#t_shadows').closest('.row').hidden && q('#filters').hidden; // the tonal (Grayscale) controls
       const balShown = () => !q('#s_balance_red').closest('.row').hidden;
       const rgb = { gray: on('gray'), mixHidden: rowHidden(), balanceShown: balShown(), vibOk: !q('#s_color_vibrance').disabled };
       const v = q('#s_color_vibrance'); v.value = 40; v.dispatchEvent(new Event('input', { bubbles: true }));
       const r = q('#s_balance_red'); r.value = 50; r.dispatchEvent(new Event('input', { bubbles: true }));
       rgb.stillRgb = on('rgb');
       q('[data-mode="gray"]').click(); await new Promise((r) => setTimeout(r, 50));
-      const s = q('#s_mode_mixR'); s.value = 70; s.dispatchEvent(new Event('input', { bubbles: true }));
-      const gray = { mixShown: !rowHidden(), balanceHidden: !balShown(), vibDisabled: q('#s_color_vibrance').disabled, stillGray: on('gray') };
+      const s = q('#t_shadows'); s.value = 20; s.dispatchEvent(new Event('input', { bubbles: true }));
+      const gray = { mixShown: !rowHidden(), balanceHidden: !balShown(), vibDisabled: q('#s_color_vibrance').disabled, stillGray: on('gray'),
+        noRgbSliders: [...document.querySelectorAll('details[data-group="mode"] .row')].filter((r) => !r.hidden).every((r) => !/^(Red|Green|Blue)$/.test(r.querySelector('label').textContent)),
+        levelsFollow: q('#s_levels_inBlack').value === '20' };
       q('[data-mode="rgb"]').click();
       return JSON.stringify({ rgb, gray }); })()`);
     await reload(); // the notice is shown once only

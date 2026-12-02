@@ -95,22 +95,25 @@
 
   // ======================= sliders =======================
   const syncers = [];
+  const twins = {}; // setting path → syncers of every slider showing it (e.g. Shadows in Color Mode and Levels' Black point)
   $$('[data-slider]').forEach((el) => {
-    const [p, label, min, max, step] = el.dataset.slider.split('|');
+    const [p, label, min, max, step, ownId] = el.dataset.slider.split('|'); // ownId: when one setting has two sliders
     const [g, k] = p.split('.'), isExport = g === 'export';
     const get = () => (isExport ? st.exp[k] : st.settings[g][k]);
-    const id = 's_' + p.replace('.', '_');
+    const id = ownId || 's_' + p.replace('.', '_');
     el.className = 'row';
     el.innerHTML = `<label for="${id}" title="Double-click to reset">${label}</label>
       <input id="${id}" type="range" min="${min}" max="${max}" step="${step}"><output></output>`;
     const input = el.querySelector('input'), out = el.querySelector('output');
     const dec = step.includes('.') ? step.split('.')[1].length : 0;
     const show = (v) => { out.textContent = (+v).toFixed(Math.min(dec, 2)); input.setAttribute('aria-valuetext', out.textContent); };
-    syncers.push(() => { const v = get(); input.value = v; show(v); });
+    const sync = () => { const v = get(); input.value = v; show(v); };
+    syncers.push(sync); (twins[p] = twins[p] || []).push(sync);
     input.addEventListener('input', () => {
       show(input.value);
       if (isExport) { st.exp[k] = +input.value; return; } // export options don't affect the preview
       st.settings[g][k] = +input.value;
+      for (const f of twins[p]) f(); // a linked slider for the same setting moves along while dragging
       if (g === 'levels' && k !== 'autoClip') st.settings.levels.auto = false;
       schedule();
     });
@@ -127,11 +130,11 @@
     // Show each control only where it does something; only the RGB Color / Grayscale buttons change the mode.
     const gray = st.settings.mode.grayscale;
     $('#filters').hidden = !gray;
-    // RGB Color: Red/Green/Blue are the color balance. Grayscale: they are the tonal mix (how each color turns gray).
-    for (const k of ['mixR', 'mixG', 'mixB']) $(`#s_mode_${k}`).closest('.row').hidden = !gray;
+    // RGB Color: Red/Green/Blue color balance. Grayscale: tonal balance (Shadows/Midtones/Highlights) + B&W filters.
+    for (const id of ['t_shadows', 't_midtones', 't_highlights']) $(`#${id}`).closest('.row').hidden = !gray;
     for (const k of ['red', 'green', 'blue']) $(`#s_balance_${k}`).closest('.row').hidden = gray;
     $('#mixNote').textContent = gray
-      ? 'Tonal mix: how bright each color becomes in gray. A total near 100 keeps brightness.'
+      ? 'Tonal balance: darken the shadows, lift the midtones, brighten the highlights. The filters change how colors turn to gray.'
       : 'Color balance: slide right for more of a color, left for less.';
     for (const k of ['saturation', 'vibrance']) $(`#s_color_${k}`).disabled = gray;
     $('#colorNote').textContent = gray
@@ -1449,12 +1452,14 @@
     e.preventDefault();
     const g = btn.closest('details').dataset.group;
     if (g === 'transform') { resetTransform(); return; }
-    // Color Mode's reset clears what the current mode shows (RGB: color balance; Grayscale: the tonal mix) and
-    // keeps the mode itself.
+    // Color Mode's reset clears what the current mode shows (RGB: color balance; Grayscale: tonal balance and the
+    // filter mix) and keeps the mode itself.
     if (g === 'mode') {
       edit(() => {
-        if (st.settings.mode.grayscale) Object.assign(st.settings.mode, { mixR: 30, mixG: 59, mixB: 11 });
-        else setGroup('balance', E.defaults().balance);
+        if (st.settings.mode.grayscale) {
+          Object.assign(st.settings.mode, { mixR: 30, mixG: 59, mixB: 11 });
+          Object.assign(st.settings.levels, { inBlack: 0, gamma: 1, inWhite: 255 });
+        } else setGroup('balance', E.defaults().balance);
       });
       return;
     }
