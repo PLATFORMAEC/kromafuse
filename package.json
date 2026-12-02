@@ -31,7 +31,7 @@
   },
   "private": true,
   "dependencies": {
-    "ag-psd": "34.1.0",
+    "ag-psd": "34.2.1",
     "jpeg-js": "0.4.4",
     "pngjs": "7.0.0",
     "utif": "3.1.0"
