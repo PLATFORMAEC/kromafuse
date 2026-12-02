@@ -1,6 +1,6 @@
 {
   "name": "kromafuse",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Photo editor in the browser: layers, levels, color mode and channel mixer, brightness/contrast, clarity, sharpen, resize, crop, print, batch.",
   "bin": {
     "kromafuse": "cli/cli.js"

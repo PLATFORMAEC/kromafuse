@@ -8,5 +8,5 @@
   else root.ImageVersion = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-  return { version: '1.2.0', built: null, commit: null };
+  return { version: '1.3.0', built: null, commit: null };
 });
